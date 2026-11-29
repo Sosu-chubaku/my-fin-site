@@ -29,6 +29,7 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Декоративный фон */
   body::before {
     content: '';
     position: fixed;
@@ -52,110 +53,11 @@
     z-index: 0;
   }
 
-  /* ==================== РОБОТ FIN ==================== */
-  .fin-container {
-    --fin-scale: 1;
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    width: 180px;
-    height: 280px;
-    margin: -140px 0 0 -90px;
-    z-index: 999;
-    pointer-events: none;
-    transform: scale(var(--fin-scale));
-    transform-origin: center center;
-    transition: top 1.6s cubic-bezier(0.4, 0, 0.2, 1),
-                left 1.6s cubic-bezier(0.4, 0, 0.2, 1),
-                transform 1.6s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .fin-container.docked {
-    top: calc(100vh - 170px);
-    left: calc(100vw - 160px);
-    --fin-scale: 0.65;
-  }
-
-  .fin-spiral {
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    animation: spiralIn 3.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-  }
-
-  @keyframes spiralIn {
-    0%   { transform: translate(0, 0) scale(0.04); opacity: 0; }
-    6%   { opacity: 0.85; }
-    14%  { transform: translate(15px, 0) scale(0.13); opacity: 1; }
-    22%  { transform: translate(0, 25px) scale(0.24); }
-    30%  { transform: translate(-35px, 0) scale(0.36); }
-    38%  { transform: translate(0, -45px) scale(0.46); }
-    46%  { transform: translate(55px, 0) scale(0.58); }
-    54%  { transform: translate(0, 65px) scale(0.7); }
-    62%  { transform: translate(-75px, 0) scale(0.8); }
-    70%  { transform: translate(0, -65px) scale(0.88); }
-    78%  { transform: translate(50px, 0) scale(0.94); }
-    86%  { transform: translate(0, 35px) scale(0.98); }
-    93%  { transform: translate(-20px, 0) scale(1); }
-    100% { transform: translate(0, 0) scale(1); opacity: 1; }
-  }
-
-  .fin-float {
-    width: 100%;
-    height: 100%;
-    transform-origin: center center;
-  }
-
-  /* Анимация парения под наклоненный ракурс */
-  .fin-container.docked .fin-float {
-    animation: floating 7s ease-in-out infinite;
-    animation-delay: 1.6s;
-  }
-
-  @keyframes floating {
-    0%   { transform: translate(0, 0) rotate(0deg); }
-    25%  { transform: translate(6px, -8px) rotate(2deg); }
-    50%  { transform: translate(0, 10px) rotate(0deg); }
-    75%  { transform: translate(-6px, -6px) rotate(-2deg); }
-    100% { transform: translate(0, 0) rotate(0deg); }
-  }
-
-  .fin-wobble {
-    width: 100%;
-    height: 100%;
-    transform-origin: center bottom;
-    pointer-events: auto;
-    cursor: pointer;
-  }
-  .fin-wobble svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-    filter: drop-shadow(0 0 15px rgba(255,140,58,0.2));
-  }
-  
-  .fin-wobble.wobbling {
-    animation: wobble 0.85s cubic-bezier(0.36, 0.07, 0.19, 0.97);
-  }
-  @keyframes wobble {
-    0%   { transform: rotate(0deg); }
-    15%  { transform: rotate(-18deg); }
-    30%  { transform: rotate(14deg); }
-    45%  { transform: rotate(-10deg); }
-    60%  { transform: rotate(6deg); }
-    78%  { transform: rotate(-3deg); }
-    100% { transform: rotate(0deg); }
-  }
-
   /* ==================== САЙТ ==================== */
   .site {
     position: relative;
     z-index: 1;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 1s ease, visibility 1s;
   }
-  .site.visible { opacity: 1; visibility: visible; }
 
   .container {
     max-width: 960px;
@@ -190,15 +92,20 @@
       0 0 15px rgba(255,140,58,0.22),
       0 0 30px rgba(255,140,58,0.08),
       inset 0 0 20px rgba(255,140,58,0.05);
+    /* Анимация появления карточек при загрузке */
     opacity: 0;
     transform: translateY(24px);
-    transition: opacity 0.9s ease, transform 0.9s ease;
+    animation: fadeInUp 0.8s ease forwards;
   }
-  .site.visible .card { opacity: 1; transform: translateY(0); }
-  .site.visible .card:nth-child(1) { transition-delay: 0.15s; }
-  .site.visible .card:nth-child(2) { transition-delay: 0.3s; }
-  .site.visible .card:nth-child(3) { transition-delay: 0.45s; }
-  .site.visible .card:nth-child(4) { transition-delay: 0.6s; }
+  
+  .card:nth-child(1) { animation-delay: 0.1s; }
+  .card:nth-child(2) { animation-delay: 0.2s; }
+  .card:nth-child(3) { animation-delay: 0.3s; }
+  .card:nth-child(4) { animation-delay: 0.4s; }
+
+  @keyframes fadeInUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
 
   /* ==================== БАЛАНС ==================== */
   .balance-grid {
@@ -420,155 +327,13 @@
     .form-grid { grid-template-columns: 1fr; }
     .card { padding: 24px; border-radius: 22px; }
     .balance-item .value { font-size: 1.4rem; }
-
-    .fin-container {
-      width: 130px;
-      height: 200px;
-      margin: -100px 0 0 -65px;
-    }
-    .fin-container.docked {
-      top: calc(100vh - 140px);
-      left: calc(100vw - 120px);
-      --fin-scale: 0.6;
-    }
   }
 </style>
 </head>
 <body>
 
-<!-- ==================== РОБОТ FIN ==================== -->
-<div id="finContainer" class="fin-container">
-  <div id="finSpiral" class="fin-spiral">
-    <div class="fin-float">
-      <div class="fin-wobble" id="finWobble" title="Привет, я Fin!">
-        <!-- НОВЫЙ SVG С ПЕРСПЕКТИВОЙ И НАКЛОНОМ -->
-        <svg viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="headGradGloss" cx="30%" cy="25%" r="70%">
-              <stop offset="0%" stop-color="#55555c"/>
-              <stop offset="15%" stop-color="#2a2a30"/>
-              <stop offset="60%" stop-color="#0f0f12"/>
-              <stop offset="100%" stop-color="#050507"/>
-            </radialGradient>
-
-            <linearGradient id="bodyGradGloss" x1="10%" y1="0%" x2="90%" y2="100%">
-              <stop offset="0%" stop-color="#4a4a52"/>
-              <stop offset="25%" stop-color="#1f1f24"/>
-              <stop offset="70%" stop-color="#0a0a0d"/>
-              <stop offset="100%" stop-color="#020203"/>
-            </linearGradient>
-
-            <linearGradient id="armGradGloss" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#4a4a52"/>
-              <stop offset="30%" stop-color="#1a1a1f"/>
-              <stop offset="100%" stop-color="#050507"/>
-            </linearGradient>
-            
-            <!-- Градиент для задней руки (темнее, т.к. она в тени) -->
-            <linearGradient id="armGradBack" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#2a2a30"/>
-              <stop offset="100%" stop-color="#0a0a0d"/>
-            </linearGradient>
-
-            <filter id="innerShadow">
-              <feOffset dx="0" dy="5"/>
-              <feGaussianBlur stdDeviation="6" result="offset-blur"/>
-              <feComposite operator="out" in="SourceGraphic" in2="offset-blur" result="inverse"/>
-              <feFlood flood-color="black" flood-opacity="0.9" result="color"/>
-              <feComposite operator="in" in="color" in2="inverse" result="shadow"/>
-              <feComposite operator="over" in="shadow" in2="SourceGraphic"/>
-            </filter>
-
-            <radialGradient id="eyeGrad" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#fff4e6"/>
-              <stop offset="30%" stop-color="#ff9a4d"/>
-              <stop offset="80%" stop-color="#ff7b1a"/>
-              <stop offset="100%" stop-color="#d65c0a"/>
-            </radialGradient>
-
-            <filter id="eyeGlowSoft" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="3" result="blur"/>
-              <feMerge>
-                <feMergeNode in="blur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-
-            <pattern id="dotMatrix" x="0" y="0" width="4" height="4" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1" fill="#000" opacity="0.4"/>
-            </pattern>
-          </defs>
-
-          <!-- Тень на полу (смещена вправо, т.к. робот наклонен влево) -->
-          <ellipse cx="170" cy="385" rx="60" ry="12" fill="#000" opacity="0.7">
-            <animate attributeName="rx" values="60;50;60" dur="6s" repeatCount="indefinite" />
-            <animate attributeName="opacity" values="0.7;0.4;0.7" dur="6s" repeatCount="indefinite" />
-          </ellipse>
-
-          <!-- ================= ЗАДНЯЯ РУКА (Правая) ================= -->
-          <path d="M 200 220 C 250 230, 270 280, 240 310 C 220 320, 210 280, 195 240 Z" fill="url(#armGradBack)" />
-
-          <!-- ================= ТЕЛО ================= -->
-          <!-- Тело наклонено: верх смещен влево, низ вправо -->
-          <path d="M 95 180 C 60 280, 100 360, 160 360 C 220 360, 240 280, 200 180 Z" fill="url(#bodyGradGloss)"/>
-          
-          <!-- Глянцевый блик на теле -->
-          <path d="M 95 200 C 70 270, 90 330, 120 355 C 100 320, 85 260, 100 200 Z" fill="#ffffff" opacity="0.15" />
-          <path d="M 200 240 C 215 280, 210 320, 190 340 C 210 310, 215 280, 200 240 Z" fill="#ffffff" opacity="0.05" />
-
-          <!-- ================= ПЕРЕДНЯЯ РУКА (Левая) ================= -->
-          <!-- Рука выдвинута вперед и перекрывает тело -->
-          <path d="M 95 220 C 30 240, 20 320, 50 340 C 75 350, 95 280, 105 230 Z" fill="url(#armGradGloss)" />
-          
-          <!-- Блик на передней руке -->
-          <path d="M 85 230 C 40 260, 35 310, 50 330 C 40 300, 50 260, 90 240 Z" fill="#ffffff" opacity="0.18" />
-
-          <!-- ================= ШЕЯ / ВОРОТНИК ================= -->
-          <!-- Воротник скошен под углом -->
-          <ellipse cx="145" cy="180" rx="65" ry="15" fill="#0a0a0d" transform="rotate(-8 145 180)" />
-          <path d="M 80 180 Q 140 205 210 175 Q 200 195 140 210 Q 90 195 80 180 Z" fill="#2a2a30"/>
-          <path d="M 80 180 Q 140 195 210 175 Q 205 180 140 200 Q 90 185 80 180 Z" fill="#ffffff" opacity="0.15"/>
-
-          <!-- Тень от головы на тело -->
-          <ellipse cx="145" cy="190" rx="60" ry="20" fill="#000" opacity="0.6" filter="blur(4px)"/>
-
-          <!-- ================= ГОЛОВА ================= -->
-          <!-- Голова наклонена и смещена влево -->
-          <path d="M 60 90 C 50 15, 230 10, 250 90 C 255 135, 200 160, 140 160 C 80 160, 50 135, 60 90 Z" fill="url(#headGradGloss)"/>
-          
-          <!-- Глянцевые блики на голове -->
-          <path d="M 70 70 C 90 30, 200 25, 230 70 C 180 45, 100 45, 70 70 Z" fill="#ffffff" opacity="0.2" />
-          <path d="M 55 90 C 65 50, 90 35, 110 35 C 80 45, 65 65, 60 90 Z" fill="#ffffff" opacity="0.1" />
-
-          <!-- ================= ЭКРАН (ВИЗОР) ================= -->
-          <!-- Экран сдвинут влево (перспектива) -->
-          <path d="M 75 90 C 70 40, 210 35, 230 90 C 235 120, 185 140, 140 140 C 95 140, 75 120, 75 90 Z" fill="#030303" filter="url(#innerShadow)"/>
-          
-          <!-- Отблеск на стекле экрана -->
-          <path d="M 85 75 C 110 55, 170 50, 200 65 C 170 60, 120 60, 90 85 Z" fill="#ffffff" opacity="0.12" />
-
-          <!-- ================= ГЛАЗА ================= -->
-          <!-- Левый глаз (ближе к нам, больше) -->
-          <g transform="rotate(-15 115 90)">
-            <ellipse cx="115" cy="90" rx="16" ry="24" fill="url(#eyeGrad)" filter="url(#eyeGlowSoft)" />
-            <ellipse cx="115" cy="90" rx="16" ry="24" fill="url(#eyeGrad)" />
-            <ellipse cx="115" cy="90" rx="16" ry="24" fill="url(#dotMatrix)" />
-          </g>
-
-          <!-- Правый глаз (дальше, меньше) -->
-          <g transform="rotate(10 185 85)">
-            <ellipse cx="185" cy="85" rx="13" ry="20" fill="url(#eyeGrad)" filter="url(#eyeGlowSoft)" />
-            <ellipse cx="185" cy="85" rx="13" ry="20" fill="url(#eyeGrad)" />
-            <ellipse cx="185" cy="85" rx="13" ry="20" fill="url(#dotMatrix)" />
-          </g>
-        </svg>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- ==================== САЙТ ==================== -->
-<div id="site" class="site">
+<div class="site">
   <div class="container">
     <header class="header">
       <h1>Fin</h1>
@@ -637,6 +402,7 @@
 </div>
 
 <script>
+  /* ================== ЛОГИКА САЙТА ================== */
   const INCOME_CATEGORIES = ['Зарплата', 'Фриланс', 'Подарок', 'Инвестиции', 'Другое (доход)'];
   let transactions = JSON.parse(localStorage.getItem('fin_transactions') || '[]');
   let currentFilter = 'all';
@@ -659,7 +425,7 @@
     return div.innerHTML;
   }
 
-  function addTransaction(type) {
+  window.addTransaction = function(type) {
     const amountInput = document.getElementById('amount');
     const categoryInput = document.getElementById('category');
     const noteInput = document.getElementById('note');
@@ -692,12 +458,13 @@
     amountInput.focus();
   }
 
-  function deleteTransaction(id) {
+  window.deleteTransaction = function(id) {
     transactions = transactions.filter(t => t.id !== id);
     save();
     render();
   }
-  function setFilter(filter, btn) {
+  
+  window.setFilter = function(filter, btn) {
     currentFilter = filter;
     document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
@@ -754,23 +521,7 @@
     if (e.key === 'Enter') addTransaction('expense');
   });
 
-  const finContainer = document.getElementById('finContainer');
-  const finSpiral = document.getElementById('finSpiral');
-  const finWobble = document.getElementById('finWobble');
-  const site = document.getElementById('site');
-
-  finSpiral.addEventListener('animationend', () => {
-    finContainer.classList.add('docked');
-  });
-  setTimeout(() => site.classList.add('visible'), 3800);
-
-  finWobble.addEventListener('click', () => {
-    finWobble.classList.remove('wobbling');
-    void finWobble.offsetWidth;
-    finWobble.classList.add('wobbling');
-    setTimeout(() => finWobble.classList.remove('wobbling'), 900);
-  });
-
+  // Первичный рендер
   render();
 </script>
 </body>
