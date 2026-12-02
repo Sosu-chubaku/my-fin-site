@@ -92,6 +92,22 @@
   .btn-expense { border-color: rgba(252,165,165,0.3); background: rgba(252,165,165,0.05); color: var(--expense); }
   .btn-expense:hover { background: rgba(252,165,165,0.12); box-shadow: 0 0 25px rgba(252,165,165,0.2); }
   .btn-expense:active { box-shadow: 0 0 12px rgba(252,165,165,0.4); }
+
+  /* --- Стили для заголовка с шестерёнкой --- */
+  .card-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+  .card-header-row h2 { margin-bottom: 0; }
+  .settings-btn {
+    font-family: inherit; font-size: 0.92rem; padding: 8px 16px; border-radius: 999px;
+    border: 1px solid rgba(255,150,80,0.3); background: transparent; color: var(--orange); cursor: pointer; transition: all 0.25s;
+  }
+  .settings-btn:hover { background: rgba(255,140,58,0.1); }
+
+  /* --- Фильтры --- */
   .filters-container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
   .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .filter-btn {
@@ -102,16 +118,61 @@
   .filter-btn:hover { color: var(--text); border-color: rgba(255,150,80,0.3); }
   .filter-btn:active { transform: scale(0.94); }
   .filter-btn.active { background: rgba(255,140,58,0.1); border-color: rgba(255,150,80,0.5); color: var(--orange); box-shadow: 0 0 18px rgba(255,140,58,0.2); }
-  .month-select {
+
+  /* Кастомный селект для периода */
+  .period-select-wrapper {
+    position: relative;
+    display: inline-block;
+  }
+  .period-btn {
+    font-family: inherit; font-size: 0.92rem; padding: 10px 38px 10px 16px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color: var(--text); 
+    cursor: pointer; outline: none; transition: all 0.25s;
+    appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8c3a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 14px;
+  }
+  .period-btn:hover { border-color: rgba(255,150,80,0.3); }
+  .period-btn:focus { border-color: rgba(255,150,80,0.5); }
+  
+  .period-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    background: #15151c;
+    border: 1px solid var(--orange-glow);
+    border-radius: 14px;
+    padding: 6px;
+    min-width: 180px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(255,140,58,0.15);
+    display: none;
+    flex-direction: column;
+    z-index: 100;
+  }
+  .period-menu.open { display: flex; }
+  .period-option {
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.92rem;
+    color: var(--text-dim);
+    transition: all 0.2s;
+  }
+  .period-option:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+  .period-option.active { background: rgba(255,140,58,0.15); color: var(--orange); }
+
+  /* Список конкретных месяцев/дней */
+  .sub-period-select {
     font-family: inherit; font-size: 0.92rem; padding: 10px 16px; border-radius: 999px;
     border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color: var(--text); cursor: pointer; outline: none;
+    display: none;
   }
-  .month-select:focus { border-color: rgba(255,150,80,0.5); }
-  .settings-btn {
-    font-family: inherit; font-size: 0.92rem; padding: 10px 18px; border-radius: 999px;
-    border: 1px solid rgba(255,150,80,0.3); background: transparent; color: var(--orange); cursor: pointer; transition: all 0.25s;
-  }
-  .settings-btn:hover { background: rgba(255,140,58,0.1); }
+  .sub-period-select:focus { border-color: rgba(255,150,80,0.5); }
+  .sub-period-select.show { display: inline-block; }
+
+  /* --- Модальное окно настроек --- */
   .modal-overlay {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 1000;
@@ -142,6 +203,8 @@
   .modal-footer { padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.05); text-align: right; }
   .save-btn { background: var(--orange); color: #000; border: none; padding: 12px 24px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: transform 0.2s; }
   .save-btn:active { transform: scale(0.95); }
+
+  /* --- Транзакции --- */
   .transaction { display: flex; justify-content: space-between; align-items: center; padding: 18px 6px; border-bottom: 1px solid rgba(255,255,255,0.04); }
   .transaction:last-child { border-bottom: none; }
   .transaction-info { display: flex; align-items: center; gap: 16px; }
@@ -156,6 +219,7 @@
   .delete-btn:active { transform: scale(0.85); }
   .empty-state { text-align: center; padding: 50px 20px; color: var(--text-dim); }
   .empty-state .emoji { font-size: 2.6rem; margin-bottom: 14px; opacity: 0.5; }
+
   @media (max-width: 700px) {
     .container { padding: 60px 20px 100px; }
     .header h1 { font-size: 52px; }
@@ -165,8 +229,9 @@
     .card { padding: 24px; border-radius: 22px; }
     .balance-item .value { font-size: 1.4rem; }
     .filters-container { flex-direction: column; align-items: stretch; }
-    .month-select { width: 100%; }
-    .settings-btn { text-align: center; }
+    .period-select-wrapper { width: 100%; }
+    .period-btn { width: 100%; text-align: left; }
+    .sub-period-select { width: 100%; }
   }
 </style>
 </head>
@@ -195,8 +260,12 @@
       </div>
     </div>
 
+    <!-- Блок "Новая операция" с шестерёнкой в правом верхнем углу -->
     <div class="card">
-      <h2>Новая операция</h2>
+      <div class="card-header-row">
+        <h2>Новая операция</h2>
+        <button class="settings-btn" onclick="openSettings()">⚙️ Категории</button>
+      </div>
       <div class="form-grid">
         <input type="number" id="amount" placeholder="Сумма" min="0" step="1" inputmode="numeric">
         <select id="category"></select>
@@ -215,11 +284,22 @@
           <button class="filter-btn" data-filter="income" onclick="setFilter('income', this)">Доходы</button>
           <button class="filter-btn" data-filter="expense" onclick="setFilter('expense', this)">Расходы</button>
         </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <select class="month-select" id="monthFilter" onchange="render()">
-            <option value="all">Всё время</option>
-          </select>
-          <button class="settings-btn" onclick="openSettings()">⚙️ Категории</button>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items: center;">
+          
+          <!-- Кастомный селект периода -->
+          <div class="period-select-wrapper">
+            <button class="period-btn" id="periodMainBtn" onclick="togglePeriodMenu(event)">Всё время</button>
+            <div class="period-menu" id="periodMenu">
+              <div class="period-option active" onclick="selectPeriodType('all', this)">Всё время</div>
+              <div class="period-option" onclick="selectPeriodType('year', this)">Год</div>
+              <div class="period-option" onclick="selectPeriodType('month', this)">Месяц</div>
+              <div class="period-option" onclick="selectPeriodType('day', this)">День</div>
+            </div>
+          </div>
+
+          <!-- Выпадающий список конкретных значений -->
+          <select class="sub-period-select" id="subPeriodSelect" onchange="render()"></select>
+
         </div>
       </div>
     </div>
@@ -231,6 +311,7 @@
   </div>
 </div>
 
+<!-- Модалка категорий -->
 <div class="modal-overlay" id="settingsModal">
   <div class="modal">
     <div class="modal-header">
@@ -266,6 +347,10 @@
   let transactions = JSON.parse(localStorage.getItem('fin_transactions') || '[]');
   let currentFilter = 'all';
   
+  // Состояние фильтра периода
+  let currentPeriodType = 'all'; // all, year, month, day
+  let currentSubPeriod = ''; // Например, '2024' или '2024-12' или '2024-12-25'
+
   const DEFAULT_INCOME_CATS = ['Зарплата', 'Фриланс', 'Подарок', 'Инвестиции'];
   const DEFAULT_EXPENSE_CATS = ['Еда', 'Транспорт', 'Жильё', 'Развлечения', 'Здоровье', 'Покупки'];
 
@@ -283,7 +368,7 @@
   function formatMoney(n) { return n.toLocaleString('ru-RU', { maximumFractionDigits: 0 }) + ' ₽'; }
   function formatDate(iso) {
     const d = new Date(iso);
-    return d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short' }) + ' · ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   }
   function escapeHtml(str) {
     const div = document.createElement('div');
@@ -365,29 +450,86 @@
     updateCategorySelect();
   }
 
-  // --- ФИЛЬТР МЕСЯЦЕВ ---
-  function updateMonthFilter() {
-    const select = document.getElementById('monthFilter');
-    const currentVal = select.value;
-    const months = new Set();
+  // --- ФИЛЬТР ПЕРИОДА ---
+  function togglePeriodMenu(e) {
+    e.stopPropagation();
+    document.getElementById('periodMenu').classList.toggle('open');
+  }
+
+  // Закрываем меню при клике вне его
+  document.addEventListener('click', function(e) {
+    const menu = document.getElementById('periodMenu');
+    const btn = document.getElementById('periodMainBtn');
+    if (menu.classList.contains('open') && !menu.contains(e.target) && e.target !== btn) {
+      menu.classList.remove('open');
+    }
+  });
+
+  function selectPeriodType(type, el) {
+    currentPeriodType = type;
+    document.getElementById('periodMenu').classList.remove('open');
+    
+    // Меняем текст на кнопке
+    const labels = { all: 'Всё время', year: 'Год', month: 'Месяц', day: 'День' };
+    document.getElementById('periodMainBtn').textContent = labels[type];
+
+    // Активный класс в меню
+    document.querySelectorAll('.period-option').forEach(o => o.classList.remove('active'));
+    el.classList.add('active');
+
+    // Настраиваем второй селект
+    const subSelect = document.getElementById('subPeriodSelect');
+    if (type === 'all') {
+      subSelect.classList.remove('show');
+      currentSubPeriod = '';
+    } else {
+      subSelect.classList.add('show');
+      updateSubPeriodOptions(type);
+    }
+    
+    render();
+  }
+
+  function updateSubPeriodOptions(type) {
+    const subSelect = document.getElementById('subPeriodSelect');
+    subSelect.innerHTML = '';
+    
+    // Собираем уникальные значения из транзакций
+    const values = new Set();
     transactions.forEach(t => {
       const d = new Date(t.date);
-      const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-      months.add(key);
+      if (type === 'year') values.add(d.getFullYear().toString());
+      if (type === 'month') values.add(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
+      if (type === 'day') values.add(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
     });
-    const sortedMonths = Array.from(months).sort().reverse();
-    let options = '<option value="all">Всё время</option>';
-    sortedMonths.forEach(m => {
-      const parts = m.split('-');
-      const date = new Date(parts[0], parts[1] - 1);
-      const label = date.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
-      options += '<option value="' + m + '">' + label + '</option>';
+
+    const sorted = Array.from(values).sort().reverse();
+    
+    // Формируем options
+    sorted.forEach(val => {
+      const opt = document.createElement('option');
+      opt.value = val;
+      
+      if (type === 'year') {
+        opt.textContent = val;
+      } else if (type === 'month') {
+        const parts = val.split('-');
+        const date = new Date(parts[0], parts[1] - 1);
+        opt.textContent = date.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+      } else if (type === 'day') {
+        const parts = val.split('-');
+        const date = new Date(parts[0], parts[1] - 1, parts[2]);
+        opt.textContent = date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+      
+      subSelect.appendChild(opt);
     });
-    select.innerHTML = options;
-    if (currentVal && (currentVal === 'all' || sortedMonths.includes(currentVal))) {
-      select.value = currentVal;
+
+    if (sorted.length > 0) {
+      subSelect.value = sorted[0]; // Выбираем самый свежий
+      currentSubPeriod = sorted[0];
     } else {
-      select.value = 'all';
+      currentSubPeriod = '';
     }
   }
 
@@ -421,88 +563,4 @@
     }
 
     transactions.unshift({
-      id: Date.now() + Math.random(),
-      type: type, amount: amount, category: finalCategory,
-      note: noteInput.value.trim(), date: new Date().toISOString()
-    });
-
-    save();
-    updateMonthFilter();
-    render();
-    amountInput.value = '';
-    noteInput.value = '';
-    amountInput.focus();
-  }
-
-  function deleteTransaction(id) {
-    transactions = transactions.filter(t => t.id !== id);
-    save();
-    updateMonthFilter();
-    render();
-  }
-
-  function setFilter(filter, btn) {
-    currentFilter = filter;
-    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    render();
-  }
-
-  // --- ОТРИСОВКА ---
-  function render() {
-    const monthFilter = document.getElementById('monthFilter').value;
-    let filtered = transactions.filter(t => {
-      const matchesType = currentFilter === 'all' || t.type === currentFilter;
-      let matchesMonth = true;
-      if (monthFilter !== 'all') {
-        const d = new Date(t.date);
-        const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-        matchesMonth = (key === monthFilter);
-      }
-      return matchesType && matchesMonth;
-    });
-
-    let income = 0, expense = 0;
-    filtered.forEach(t => {
-      if (t.type === 'income') income += t.amount; else expense += t.amount;
-    });
-
-    document.getElementById('totalIncome').textContent = formatMoney(income);
-    document.getElementById('totalExpense').textContent = formatMoney(expense);
-    document.getElementById('balance').textContent = formatMoney(income - expense);
-
-    const list = document.getElementById('transactionsList');
-    if (filtered.length === 0) {
-      list.innerHTML = '<div class="empty-state"><div class="emoji">🌙</div><p>Здесь пока пусто</p></div>';
-      return;
-    }
-
-    list.innerHTML = filtered.map(t => {
-      const isIncome = t.type === 'income';
-      const icon = isIncome ? '↗' : '↘';
-      const amountClass = isIncome ? 'amount-income' : 'amount-expense';
-      const sign = isIncome ? '+' : '−';
-      const note = t.note ? ' · ' + escapeHtml(t.note) : '';
-      return '<div class="transaction">' +
-        '<div class="transaction-info">' +
-          '<div class="transaction-icon" style="color: ' + (isIncome ? 'var(--income)' : 'var(--expense)') + '">' + icon + '</div>' +
-          '<div><div class="transaction-category">' + escapeHtml(t.category) + note + '</div>' +
-          '<div class="transaction-date">' + formatDate(t.date) + '</div></div></div>' +
-        '<div style="display:flex; align-items:center;">' +
-          '<span class="transaction-amount ' + amountClass + '">' + sign + formatMoney(t.amount) + '</span>' +
-          '<button class="delete-btn" onclick="deleteTransaction(' + t.id + ')" title="Удалить">×</button>' +
-        '</div></div>';
-    }).join('');
-  }
-
-  // --- ИНИЦИАЛИЗАЦИЯ ---
-  document.getElementById('amount').addEventListener('keypress', e => {
-    if (e.key === 'Enter') addTransaction('expense');
-  });
-
-  updateCategorySelect();
-  updateMonthFilter();
-  render();
-</script>
-</body>
-</html>
+      id
