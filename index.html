@@ -115,8 +115,6 @@
     align-items: center; 
     flex-wrap: wrap; 
     gap: 15px; 
-    position: relative; 
-    z-index: 50;
   }
   .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .filter-btn {
@@ -128,11 +126,6 @@
   .filter-btn:active { transform: scale(0.94); }
   .filter-btn.active { background: rgba(255,140,58,0.1); border-color: rgba(255,150,80,0.5); color: var(--orange); box-shadow: 0 0 18px rgba(255,140,58,0.2); }
 
-  .period-select-wrapper {
-    position: relative;
-    display: inline-block;
-    z-index: 60;
-  }
   .period-btn {
     font-family: inherit; font-size: 0.92rem; padding: 10px 38px 10px 16px; border-radius: 999px;
     border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color: var(--text); 
@@ -146,41 +139,36 @@
   .period-btn:hover { border-color: rgba(255,150,80,0.3); }
   .period-btn:focus { border-color: rgba(255,150,80,0.5); }
   
-  /* Меню фильтра — абсолютно непрозрачное */
-  .period-menu-new {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    background: #000000 !important;
+  /* Глобальное меню — fixed позиционирование, всегда поверх */
+  .period-menu-global {
+    position: fixed;
+    background: #0a0a0d;
     border: 1px solid var(--orange-glow);
     border-radius: 14px;
     padding: 6px;
     min-width: 180px;
-    box-shadow: 0 20px 50px rgba(0,0,0,1);
+    box-shadow: 0 20px 60px rgba(0,0,0,1), 0 0 30px rgba(255,140,58,0.3);
     display: none;
     flex-direction: column;
-    z-index: 9999 !important;
+    z-index: 99999;
   }
-  .period-menu-new.open { display: flex; }
-  
-  .period-option-new {
+  .period-menu-global.open { display: flex; }
+  .period-option-global {
     padding: 10px 14px;
     border-radius: 8px;
     cursor: pointer;
     font-size: 0.92rem;
     color: var(--text-dim);
     transition: all 0.2s;
-    background: #000000 !important;
+    background: transparent;
   }
-  .period-option-new:hover { background: #1a1a1a !important; color: var(--text); }
-  .period-option-new.active { background: #2a1a0a !important; color: var(--orange); }
+  .period-option-global:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+  .period-option-global.active { background: rgba(255,140,58,0.2); color: var(--orange); }
 
   .sub-period-select {
     font-family: inherit; font-size: 0.92rem; padding: 10px 16px; border-radius: 999px;
     border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color: var(--text); cursor: pointer; outline: none;
     display: none;
-    position: relative;
-    z-index: 60;
   }
   .sub-period-select:focus { border-color: rgba(255,150,80,0.5); }
   .sub-period-select.show { display: inline-block; }
@@ -240,7 +228,6 @@
     .card { padding: 24px; border-radius: 22px; }
     .balance-item .value { font-size: 1.4rem; }
     .filters-container { flex-direction: column; align-items: stretch; }
-    .period-select-wrapper { width: 100%; }
     .period-btn { width: 100%; text-align: left; }
     .sub-period-select { width: 100%; }
   }
@@ -296,16 +283,7 @@
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items: center;">
           
-          <div class="period-select-wrapper">
-            <button class="period-btn" id="periodMainBtn" onclick="togglePeriodMenu(event)">Всё время</button>
-            <div class="period-menu-new" id="periodMenu">
-              <div class="period-option-new active" onclick="selectPeriodType('all', this)">Всё время</div>
-              <div class="period-option-new" onclick="selectPeriodType('year', this)">Год</div>
-              <div class="period-option-new" onclick="selectPeriodType('month', this)">Месяц</div>
-              <div class="period-option-new" onclick="selectPeriodType('day', this)">День</div>
-            </div>
-          </div>
-
+          <button class="period-btn" id="periodMainBtn" onclick="togglePeriodMenu(event)">Всё время</button>
           <select class="sub-period-select" id="subPeriodSelect" onchange="render()"></select>
 
         </div>
@@ -317,6 +295,14 @@
       <div id="transactionsList"></div>
     </div>
   </div>
+</div>
+
+<!-- Меню выбора периода — вынесено в самый конец body, поверх всего -->
+<div class="period-menu-global" id="periodMenu">
+  <div class="period-option-global active" onclick="selectPeriodType('all', this)">Всё время</div>
+  <div class="period-option-global" onclick="selectPeriodType('year', this)">Год</div>
+  <div class="period-option-global" onclick="selectPeriodType('month', this)">Месяц</div>
+  <div class="period-option-global" onclick="selectPeriodType('day', this)">День</div>
 </div>
 
 <div class="modal-overlay" id="settingsModal">
@@ -450,9 +436,21 @@
     updateCategorySelect();
   }
 
+  // Показываем меню под кнопкой, позиционируя через JS
   function togglePeriodMenu(e) {
     e.stopPropagation();
-    document.getElementById('periodMenu').classList.toggle('open');
+    const menu = document.getElementById('periodMenu');
+    const btn = document.getElementById('periodMainBtn');
+    
+    if (menu.classList.contains('open')) {
+      menu.classList.remove('open');
+      return;
+    }
+    
+    const rect = btn.getBoundingClientRect();
+    menu.style.top = (rect.bottom + 8) + 'px';
+    menu.style.left = rect.left + 'px';
+    menu.classList.add('open');
   }
 
   document.addEventListener('click', function(e) {
@@ -470,7 +468,7 @@
     const labels = { all: 'Всё время', year: 'Год', month: 'Месяц', day: 'День' };
     document.getElementById('periodMainBtn').textContent = labels[type];
 
-    document.querySelectorAll('.period-option-new').forEach(o => o.classList.remove('active'));
+    document.querySelectorAll('.period-option-global').forEach(o => o.classList.remove('active'));
     el.classList.add('active');
 
     const subSelect = document.getElementById('subPeriodSelect');
