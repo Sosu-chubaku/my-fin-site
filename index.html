@@ -288,9 +288,7 @@
     cursor: pointer;
     transition: all 0.25s;
   }
-  .settings-btn:hover {
-    background: rgba(255,140,58,0.1);
-  }
+  .settings-btn:hover { background: rgba(255,140,58,0.1); }
 
   /* ==================== МОДАЛЬНОЕ ОКНО ==================== */
   .modal-overlay {
@@ -305,10 +303,7 @@
     opacity: 0;
     transition: opacity 0.3s;
   }
-  .modal-overlay.open {
-    display: flex;
-    opacity: 1;
-  }
+  .modal-overlay.open { display: flex; opacity: 1; }
   .modal {
     background: #15151c;
     border: 1px solid var(--orange-glow);
@@ -322,9 +317,7 @@
     transform: scale(0.95);
     transition: transform 0.3s;
   }
-  .modal-overlay.open .modal {
-    transform: scale(1);
-  }
+  .modal-overlay.open .modal { transform: scale(1); }
   .modal-header {
     padding: 24px;
     border-bottom: 1px solid rgba(255,255,255,0.05);
@@ -357,6 +350,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    min-height: 30px;
   }
   .category-tag {
     display: flex;
@@ -597,11 +591,10 @@
   let transactions = JSON.parse(localStorage.getItem('fin_transactions') || '[]');
   let currentFilter = 'all';
   
-  // Базовые категории по умолчанию
+  // Базовые категории
   const DEFAULT_INCOME_CATS = ['Зарплата', 'Фриланс', 'Подарок', 'Инвестиции'];
   const DEFAULT_EXPENSE_CATS = ['Еда', 'Транспорт', 'Жильё', 'Развлечения', 'Здоровье', 'Покупки'];
 
-  // Загружаем сохраненные категории или берем дефолтные
   let incomeCategories = JSON.parse(localStorage.getItem('fin_income_cats')) || [...DEFAULT_INCOME_CATS];
   let expenseCategories = JSON.parse(localStorage.getItem('fin_expense_cats')) || [...DEFAULT_EXPENSE_CATS];
 
@@ -629,7 +622,7 @@
     return div.innerHTML;
   }
 
-  /* ================== ОБНОВЛЕНИЕ СЕЛЕКТОВ ================== */
+  /* ================== ОБНОВЛЕНИЕ СЕЛЕКТА КАТЕГОРИЙ ================== */
   function updateCategorySelect() {
     const select = document.getElementById('category');
     select.innerHTML = '';
@@ -655,7 +648,7 @@
     if (expenseCategories.length > 0) select.appendChild(optgroupExpense);
   }
 
-  /* ================== МОДАЛЬНОЕ ОКНО КАТЕГОРИЙ ================== */
+  /* ================== МОДАЛЬНОЕ ОКНО ================== */
   function openSettings() {
     renderSettingsLists();
     document.getElementById('settingsModal').classList.add('open');
@@ -663,7 +656,6 @@
   function closeSettings() {
     document.getElementById('settingsModal').classList.remove('open');
     updateCategorySelect();
-    saveCategories();
   }
   
   function renderSettingsLists() {
@@ -724,7 +716,6 @@
     const select = document.getElementById('monthFilter');
     const currentVal = select.value;
     
-    // Собираем уникальные месяцы из транзакций
     const months = new Set();
     transactions.forEach(t => {
       const d = new Date(t.date);
@@ -732,7 +723,6 @@
       months.add(key);
     });
 
-    // Сортируем по убыванию (новые сверху)
     const sortedMonths = Array.from(months).sort().reverse();
     
     let options = '<option value="all">Всё время</option>';
@@ -744,7 +734,6 @@
     });
 
     select.innerHTML = options;
-    // Восстанавливаем выбор, если он был
     if (currentVal && (currentVal === 'all' || sortedMonths.includes(currentVal))) {
       select.value = currentVal;
     } else {
@@ -752,7 +741,7 @@
     }
   }
 
-  /* ================== ЛОГИКА ТРАНЗАКЦИЙ ================== */
+  /* ================== ДОБАВЛЕНИЕ ТРАНЗАКЦИИ ================== */
   function addTransaction(type) {
     const amountInput = document.getElementById('amount');
     const categoryInput = document.getElementById('category');
@@ -766,36 +755,44 @@
       return;
     }
 
-    // Берем выбранную категорию и отделяем тип
     const rawCat = categoryInput.value;
     if (!rawCat) {
       alert('Сначала добавьте категорию в настройках (⚙️)');
       return;
     }
-    const [catType, ...catNameParts] = rawCat.split(':');
-    const categoryName = catNameParts.join(':');
+    
+    const parts = rawCat.split(':');
+    const catType = parts[0];
+    const categoryName = parts.slice(1).join(':');
 
-    // Проверка на соответствие типа (если пользователь выбрал категорию из другого типа)
+    // Если тип не совпадает (нажали +Доход, а выбрана категория расхода)
+    // просто берем первую доступную категорию нужного типа
+    let finalCategory = categoryName;
     if (type === 'income' && catType !== 'income') {
-      alert('Для дохода выберите категорию из списка доходов (или добавьте новую в настройках).');
-      return;
-    }
-    if (type === 'expense' && catType !== 'expense') {
-      alert('Для расхода выберите категорию из списка расходов (или добавьте новую в настройках).');
-      return;
+      if (incomeCategories.length === 0) {
+        alert('У вас нет категорий доходов. Добавьте их в настройках (⚙️).');
+        return;
+      }
+      finalCategory = incomeCategories[0];
+    } else if (type === 'expense' && catType !== 'expense') {
+      if (expenseCategories.length === 0) {
+        alert('У вас нет категорий расходов. Добавьте их в настройках (⚙️).');
+        return;
+      }
+      finalCategory = expenseCategories[0];
     }
 
     transactions.unshift({
       id: Date.now() + Math.random(),
       type,
       amount,
-      category: categoryName,
+      category: finalCategory,
       note: noteInput.value.trim(),
       date: new Date().toISOString()
     });
 
     save();
-    updateMonthFilter(); // Обновляем список месяцев
+    updateMonthFilter();
     render();
 
     amountInput.value = '';
@@ -821,7 +818,6 @@
   function render() {
     const monthFilter = document.getElementById('monthFilter').value;
     
-    // Фильтрация транзакций
     let filtered = transactions.filter(t => {
       const matchesType = currentFilter === 'all' || t.type === currentFilter;
       
@@ -835,7 +831,6 @@
       return matchesType && matchesMonth;
     });
 
-    // Подсчет итогов для отфильтрованных транзакций
     let income = 0, expense = 0;
     filtered.forEach(t => {
       if (t.type === 'income') income += t.amount;
@@ -881,6 +876,16 @@
     }).join('');
   }
 
-  /* ================== СТАРТ ================== */
+  /* ================== ИНИЦИАЛИЗАЦИЯ ================== */
   document.getElementById('amount').addEventListener('keypress', e => {
     if (e.key === 'Enter') addTransaction('expense');
+  });
+
+  // Запуск при загрузке
+  updateCategorySelect();
+  updateMonthFilter();
+  render();
+
+</script>
+</body>
+</html>
