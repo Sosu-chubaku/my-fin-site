@@ -17,9 +17,7 @@
     --expense: #fca5a5;
     --balance: #93c5fd;
   }
-
   * { margin: 0; padding: 0; box-sizing: border-box; }
-
   html, body {
     background: var(--bg);
     color: var(--text);
@@ -28,449 +26,136 @@
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
   }
-
   body::before {
     content: '';
     position: fixed;
-    top: -30%;
-    right: -20%;
-    width: 80vw;
-    height: 80vw;
+    top: -30%; right: -20%; width: 80vw; height: 80vw;
     background: radial-gradient(circle, rgba(255,140,58,0.07) 0%, transparent 65%);
-    pointer-events: none;
-    z-index: 0;
+    pointer-events: none; z-index: 0;
   }
   body::after {
     content: '';
     position: fixed;
-    bottom: -30%;
-    left: -20%;
-    width: 70vw;
-    height: 70vw;
+    bottom: -30%; left: -20%; width: 70vw; height: 70vw;
     background: radial-gradient(circle, rgba(147,197,253,0.04) 0%, transparent 65%);
-    pointer-events: none;
-    z-index: 0;
+    pointer-events: none; z-index: 0;
   }
-
-  /* ==================== САЙТ ==================== */
-  .site {
-    position: relative;
-    z-index: 1;
-  }
-
-  .container {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 90px 28px 120px;
-  }
-
-  .header {
-    text-align: center;
-    margin-bottom: 70px;
-  }
-  
-  .header h1 {
-    font-size: 72px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--orange);
-    text-shadow: 0 0 40px rgba(255, 140, 58, 0.4);
-  }
-
-  /* ==================== КАРТОЧКИ ==================== */
+  .site { position: relative; z-index: 1; }
+  .container { max-width: 960px; margin: 0 auto; padding: 90px 28px 120px; }
+  .header { text-align: center; margin-bottom: 70px; }
+  .header h1 { font-size: 72px; font-weight: 700; letter-spacing: 0.04em; color: var(--orange); text-shadow: 0 0 40px rgba(255, 140, 58, 0.4); }
   .card {
-    position: relative;
-    background: rgba(255, 255, 255, 0.025);
-    border: 1px solid var(--orange-glow);
-    border-radius: 26px;
-    padding: 34px;
-    margin-bottom: 28px;
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    box-shadow:
-      0 0 15px rgba(255,140,58,0.22),
-      0 0 30px rgba(255,140,58,0.08),
-      inset 0 0 20px rgba(255,140,58,0.05);
-    opacity: 0;
-    transform: translateY(24px);
-    animation: fadeInUp 0.8s ease forwards;
+    position: relative; background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--orange-glow); border-radius: 26px; padding: 34px;
+    margin-bottom: 28px; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    box-shadow: 0 0 15px rgba(255,140,58,0.22), 0 0 30px rgba(255,140,58,0.08), inset 0 0 20px rgba(255,140,58,0.05);
+    opacity: 0; transform: translateY(24px); animation: fadeInUp 0.8s ease forwards;
   }
-  
   .card:nth-child(1) { animation-delay: 0.1s; }
   .card:nth-child(2) { animation-delay: 0.2s; }
   .card:nth-child(3) { animation-delay: 0.3s; }
   .card:nth-child(4) { animation-delay: 0.4s; }
-
-  @keyframes fadeInUp {
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* ==================== БАЛАНС ==================== */
-  .balance-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-  }
-  .balance-item {
-    background: rgba(255,255,255,0.02);
-    border: 1px solid rgba(255,255,255,0.06);
-    border-radius: 20px;
-    padding: 28px 20px;
-    text-align: center;
-  }
+  @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+  .balance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .balance-item { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; padding: 28px 20px; text-align: center; }
   .balance-item.income { border-color: rgba(134,239,172,0.2); }
   .balance-item.income .value { color: var(--income); }
   .balance-item.expense { border-color: rgba(252,165,165,0.2); }
   .balance-item.expense .value { color: var(--expense); }
   .balance-item.total { border-color: rgba(147,197,253,0.22); }
   .balance-item.total .value { color: var(--balance); }
-
-  .balance-item .label {
-    font-size: 0.85rem;
-    color: var(--text-dim);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-bottom: 12px;
-  }
-  .balance-item .value {
-    font-size: 1.7rem;
-    font-weight: 500;
-  }
-
-  /* ==================== ФОРМА ==================== */
-  h2 {
-    font-size: 1rem;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-    margin-bottom: 22px;
-  }
-
-  .form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-  }
-
-  .form-grid input,
-  .form-grid select {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,150,80,0.2);
-    border-radius: 14px;
-    padding: 15px 18px;
-    color: var(--text);
-    font-family: inherit;
-    font-size: 0.98rem;
-    transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
-    outline: none;
-    width: 100%;
+  .balance-item .label { font-size: 0.85rem; color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; }
+  .balance-item .value { font-size: 1.7rem; font-weight: 500; }
+  h2 { font-size: 1rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 22px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid input, .form-grid select {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,150,80,0.2); border-radius: 14px;
+    padding: 15px 18px; color: var(--text); font-family: inherit; font-size: 0.98rem;
+    transition: border-color 0.25s, box-shadow 0.25s, background 0.25s; outline: none; width: 100%;
   }
   .form-grid input::placeholder { color: #55555f; }
-  .form-grid input:focus,
-  .form-grid select:focus {
-    border-color: rgba(255,150,80,0.55);
-    background: rgba(255,255,255,0.06);
-    box-shadow: 0 0 20px rgba(255,140,58,0.15);
-  }
-  .form-grid select option,
-  .form-grid select optgroup {
-    background: #15151c;
-    color: var(--text);
-  }
+  .form-grid input:focus, .form-grid select:focus { border-color: rgba(255,150,80,0.55); background: rgba(255,255,255,0.06); box-shadow: 0 0 20px rgba(255,140,58,0.15); }
+  .form-grid select option, .form-grid select optgroup { background: #15151c; color: var(--text); }
   .form-grid .full { grid-column: 1 / -1; }
-
   .btn-group { display: flex; gap: 14px; }
-
   .btn {
-    font-family: inherit;
-    font-size: 1rem;
-    font-weight: 500;
-    padding: 15px 22px;
-    border-radius: 14px;
-    border: 1px solid rgba(255,150,80,0.3);
-    background: rgba(255,140,58,0.06);
-    color: var(--orange);
-    cursor: pointer;
-    letter-spacing: 0.02em;
-    flex: 1;
+    font-family: inherit; font-size: 1rem; font-weight: 500; padding: 15px 22px; border-radius: 14px;
+    border: 1px solid rgba(255,150,80,0.3); background: rgba(255,140,58,0.06); color: var(--orange);
+    cursor: pointer; letter-spacing: 0.02em; flex: 1;
     transition: background 0.25s, box-shadow 0.25s, transform 0.12s, border-color 0.25s;
   }
-  .btn:hover {
-    background: rgba(255,140,58,0.14);
-    box-shadow: 0 0 25px rgba(255,140,58,0.25);
-  }
-  .btn:active {
-    transform: scale(0.94);
-    box-shadow: 0 0 12px rgba(255,140,58,0.4);
-  }
-
-  .btn-income {
-    border-color: rgba(134,239,172,0.3);
-    background: rgba(134,239,172,0.05);
-    color: var(--income);
-  }
-  .btn-income:hover {
-    background: rgba(134,239,172,0.12);
-    box-shadow: 0 0 25px rgba(134,239,172,0.2);
-  }
+  .btn:hover { background: rgba(255,140,58,0.14); box-shadow: 0 0 25px rgba(255,140,58,0.25); }
+  .btn:active { transform: scale(0.94); box-shadow: 0 0 12px rgba(255,140,58,0.4); }
+  .btn-income { border-color: rgba(134,239,172,0.3); background: rgba(134,239,172,0.05); color: var(--income); }
+  .btn-income:hover { background: rgba(134,239,172,0.12); box-shadow: 0 0 25px rgba(134,239,172,0.2); }
   .btn-income:active { box-shadow: 0 0 12px rgba(134,239,172,0.4); }
-
-  .btn-expense {
-    border-color: rgba(252,165,165,0.3);
-    background: rgba(252,165,165,0.05);
-    color: var(--expense);
-  }
-  .btn-expense:hover {
-    background: rgba(252,165,165,0.12);
-    box-shadow: 0 0 25px rgba(252,165,165,0.2);
-  }
+  .btn-expense { border-color: rgba(252,165,165,0.3); background: rgba(252,165,165,0.05); color: var(--expense); }
+  .btn-expense:hover { background: rgba(252,165,165,0.12); box-shadow: 0 0 25px rgba(252,165,165,0.2); }
   .btn-expense:active { box-shadow: 0 0 12px rgba(252,165,165,0.4); }
-
-  /* ==================== ФИЛЬТРЫ И НАСТРОЙКИ ==================== */
-  .filters-container {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 15px;
-  }
-  .filters {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
+  .filters-container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .filter-btn {
-    font-family: inherit;
-    font-size: 0.92rem;
-    padding: 10px 22px;
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.08);
-    background: rgba(255,255,255,0.02);
-    color: var(--text-dim);
-    cursor: pointer;
-    transition: all 0.25s;
+    font-family: inherit; font-size: 0.92rem; padding: 10px 22px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02);
+    color: var(--text-dim); cursor: pointer; transition: all 0.25s;
   }
-  .filter-btn:hover {
-    color: var(--text);
-    border-color: rgba(255,150,80,0.3);
-  }
+  .filter-btn:hover { color: var(--text); border-color: rgba(255,150,80,0.3); }
   .filter-btn:active { transform: scale(0.94); }
-  .filter-btn.active {
-    background: rgba(255,140,58,0.1);
-    border-color: rgba(255,150,80,0.5);
-    color: var(--orange);
-    box-shadow: 0 0 18px rgba(255,140,58,0.2);
-  }
-
+  .filter-btn.active { background: rgba(255,140,58,0.1); border-color: rgba(255,150,80,0.5); color: var(--orange); box-shadow: 0 0 18px rgba(255,140,58,0.2); }
   .month-select {
-    font-family: inherit;
-    font-size: 0.92rem;
-    padding: 10px 16px;
-    border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.08);
-    background: rgba(255,255,255,0.02);
-    color: var(--text);
-    cursor: pointer;
-    outline: none;
+    font-family: inherit; font-size: 0.92rem; padding: 10px 16px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color: var(--text); cursor: pointer; outline: none;
   }
   .month-select:focus { border-color: rgba(255,150,80,0.5); }
-
   .settings-btn {
-    font-family: inherit;
-    font-size: 0.92rem;
-    padding: 10px 18px;
-    border-radius: 999px;
-    border: 1px solid rgba(255,150,80,0.3);
-    background: transparent;
-    color: var(--orange);
-    cursor: pointer;
-    transition: all 0.25s;
+    font-family: inherit; font-size: 0.92rem; padding: 10px 18px; border-radius: 999px;
+    border: 1px solid rgba(255,150,80,0.3); background: transparent; color: var(--orange); cursor: pointer; transition: all 0.25s;
   }
   .settings-btn:hover { background: rgba(255,140,58,0.1); }
-
-  /* ==================== МОДАЛЬНОЕ ОКНО ==================== */
   .modal-overlay {
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.8);
-    backdrop-filter: blur(5px);
-    z-index: 1000;
-    display: none;
-    justify-content: center;
-    align-items: center;
-    opacity: 0;
-    transition: opacity 0.3s;
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 1000;
+    display: none; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s;
   }
   .modal-overlay.open { display: flex; opacity: 1; }
   .modal {
-    background: #15151c;
-    border: 1px solid var(--orange-glow);
-    border-radius: 24px;
-    width: 90%;
-    max-width: 500px;
-    max-height: 80vh;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 0 40px rgba(255,140,58,0.2);
-    transform: scale(0.95);
-    transition: transform 0.3s;
+    background: #15151c; border: 1px solid var(--orange-glow); border-radius: 24px;
+    width: 90%; max-width: 500px; max-height: 80vh; display: flex; flex-direction: column;
+    box-shadow: 0 0 40px rgba(255,140,58,0.2); transform: scale(0.95); transition: transform 0.3s;
   }
   .modal-overlay.open .modal { transform: scale(1); }
-  .modal-header {
-    padding: 24px;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+  .modal-header { padding: 24px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; }
   .modal-header h3 { font-size: 1.2rem; font-weight: 600; color: var(--orange); }
-  .close-modal {
-    background: none; border: none; color: var(--text-dim); font-size: 1.8rem; cursor: pointer;
-  }
+  .close-modal { background: none; border: none; color: var(--text-dim); font-size: 1.8rem; cursor: pointer; }
   .close-modal:hover { color: var(--text); }
-  
-  .modal-body {
-    padding: 24px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  
-  .category-group h4 {
-    font-size: 0.9rem;
-    color: var(--text-dim);
-    margin-bottom: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-  .category-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    min-height: 30px;
-  }
-  .category-tag {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(255,255,255,0.05);
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 0.9rem;
-  }
-  .delete-cat {
-    background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.1rem;
-    opacity: 0.7;
-  }
+  .modal-body { padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+  .category-group h4 { font-size: 0.9rem; color: var(--text-dim); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .category-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 30px; }
+  .category-tag { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.05); padding: 6px 12px; border-radius: 8px; font-size: 0.9rem; }
+  .delete-cat { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.1rem; opacity: 0.7; }
   .delete-cat:hover { opacity: 1; }
-
-  .add-cat-form {
-    display: flex;
-    gap: 10px;
-    margin-top: 10px;
-  }
-  .add-cat-form input {
-    flex: 1;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 8px;
-    padding: 8px 12px;
-    color: var(--text);
-    outline: none;
-  }
+  .add-cat-form { display: flex; gap: 10px; margin-top: 10px; }
+  .add-cat-form input { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px 12px; color: var(--text); outline: none; }
   .add-cat-form input:focus { border-color: var(--orange); }
-  .add-cat-btn {
-    background: rgba(255,140,58,0.2);
-    color: var(--orange);
-    border: none;
-    border-radius: 8px;
-    padding: 8px 16px;
-    cursor: pointer;
-    font-weight: 600;
-  }
+  .add-cat-btn { background: rgba(255,140,58,0.2); color: var(--orange); border: none; border-radius: 8px; padding: 8px 16px; cursor: pointer; font-weight: 600; }
   .add-cat-btn:hover { background: rgba(255,140,58,0.3); }
-
-  .modal-footer {
-    padding: 20px 24px;
-    border-top: 1px solid rgba(255,255,255,0.05);
-    text-align: right;
-  }
-  .save-btn {
-    background: var(--orange);
-    color: #000;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.2s;
-  }
+  .modal-footer { padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.05); text-align: right; }
+  .save-btn { background: var(--orange); color: #000; border: none; padding: 12px 24px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: transform 0.2s; }
   .save-btn:active { transform: scale(0.95); }
-
-  /* ==================== ТРАНЗАКЦИИ ==================== */
-  .transaction {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 18px 6px;
-    border-bottom: 1px solid rgba(255,255,255,0.04);
-  }
+  .transaction { display: flex; justify-content: space-between; align-items: center; padding: 18px 6px; border-bottom: 1px solid rgba(255,255,255,0.04); }
   .transaction:last-child { border-bottom: none; }
   .transaction-info { display: flex; align-items: center; gap: 16px; }
-  .transaction-icon {
-    width: 42px; height: 42px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.1rem;
-    flex-shrink: 0;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.05);
-  }
+  .transaction-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.05); }
   .transaction-category { font-weight: 500; font-size: 1rem; }
-  .transaction-date {
-    font-size: 0.78rem;
-    color: var(--text-dim);
-    margin-top: 4px;
-    letter-spacing: 0.03em;
-  }
+  .transaction-date { font-size: 0.78rem; color: var(--text-dim); margin-top: 4px; letter-spacing: 0.03em; }
   .transaction-amount { font-weight: 500; font-size: 1.08rem; margin-right: 4px; }
   .amount-income { color: var(--income); }
   .amount-expense { color: var(--expense); }
-
-  .delete-btn {
-    background: none;
-    border: none;
-    color: #44444d;
-    font-size: 1.4rem;
-    cursor: pointer;
-    margin-left: 8px;
-    padding: 4px 8px;
-    border-radius: 8px;
-    transition: color 0.2s, background 0.2s, transform 0.12s;
-  }
-  .delete-btn:hover {
-    color: var(--expense);
-    background: rgba(252,165,165,0.08);
-  }
+  .delete-btn { background: none; border: none; color: #44444d; font-size: 1.4rem; cursor: pointer; margin-left: 8px; padding: 4px 8px; border-radius: 8px; transition: color 0.2s, background 0.2s, transform 0.12s; }
+  .delete-btn:hover { color: var(--expense); background: rgba(252,165,165,0.08); }
   .delete-btn:active { transform: scale(0.85); }
-
-  .empty-state {
-    text-align: center;
-    padding: 50px 20px;
-    color: var(--text-dim);
-  }
-  .empty-state .emoji {
-    font-size: 2.6rem;
-    margin-bottom: 14px;
-    opacity: 0.5;
-  }
-
-  /* ==================== МОБИЛЬНАЯ ==================== */
+  .empty-state { text-align: center; padding: 50px 20px; color: var(--text-dim); }
+  .empty-state .emoji { font-size: 2.6rem; margin-bottom: 14px; opacity: 0.5; }
   @media (max-width: 700px) {
     .container { padding: 60px 20px 100px; }
     .header h1 { font-size: 52px; }
@@ -479,7 +164,6 @@
     .form-grid { grid-template-columns: 1fr; }
     .card { padding: 24px; border-radius: 22px; }
     .balance-item .value { font-size: 1.4rem; }
-    
     .filters-container { flex-direction: column; align-items: stretch; }
     .month-select { width: 100%; }
     .settings-btn { text-align: center; }
@@ -488,7 +172,6 @@
 </head>
 <body>
 
-<!-- ==================== САЙТ ==================== -->
 <div class="site">
   <div class="container">
     <header class="header">
@@ -516,9 +199,7 @@
       <h2>Новая операция</h2>
       <div class="form-grid">
         <input type="number" id="amount" placeholder="Сумма" min="0" step="1" inputmode="numeric">
-        <select id="category">
-          <!-- Заполняется через JS -->
-        </select>
+        <select id="category"></select>
         <input type="text" id="note" placeholder="Комментарий (необязательно)" class="full">
         <div class="btn-group full">
           <button class="btn btn-income" onclick="addTransaction('income')">+ Доход</button>
@@ -536,7 +217,7 @@
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
           <select class="month-select" id="monthFilter" onchange="render()">
-            <!-- Заполняется через JS -->
+            <option value="all">Всё время</option>
           </select>
           <button class="settings-btn" onclick="openSettings()">⚙️ Категории</button>
         </div>
@@ -550,7 +231,6 @@
   </div>
 </div>
 
-<!-- ==================== МОДАЛЬНОЕ ОКНО НАСТРОЕК ==================== -->
 <div class="modal-overlay" id="settingsModal">
   <div class="modal">
     <div class="modal-header">
@@ -560,20 +240,15 @@
     <div class="modal-body">
       <div class="category-group">
         <h4>Доходы</h4>
-        <div class="category-list" id="incomeCategoryList">
-          <!-- Заполняется через JS -->
-        </div>
+        <div class="category-list" id="incomeCategoryList"></div>
         <div class="add-cat-form">
           <input type="text" id="newIncomeCat" placeholder="Новая категория дохода...">
           <button class="add-cat-btn" onclick="addCategory('income')">Добавить</button>
         </div>
       </div>
-      
       <div class="category-group">
         <h4>Расходы</h4>
-        <div class="category-list" id="expenseCategoryList">
-          <!-- Заполняется через JS -->
-        </div>
+        <div class="category-list" id="expenseCategoryList"></div>
         <div class="add-cat-form">
           <input type="text" id="newExpenseCat" placeholder="Новая категория расхода...">
           <button class="add-cat-btn" onclick="addCategory('expense')">Добавить</button>
@@ -587,34 +262,28 @@
 </div>
 
 <script>
-  /* ================== ДАННЫЕ ================== */
+  // --- ДАННЫЕ ---
   let transactions = JSON.parse(localStorage.getItem('fin_transactions') || '[]');
   let currentFilter = 'all';
   
-  // Базовые категории
   const DEFAULT_INCOME_CATS = ['Зарплата', 'Фриланс', 'Подарок', 'Инвестиции'];
   const DEFAULT_EXPENSE_CATS = ['Еда', 'Транспорт', 'Жильё', 'Развлечения', 'Здоровье', 'Покупки'];
 
   let incomeCategories = JSON.parse(localStorage.getItem('fin_income_cats')) || [...DEFAULT_INCOME_CATS];
   let expenseCategories = JSON.parse(localStorage.getItem('fin_expense_cats')) || [...DEFAULT_EXPENSE_CATS];
 
-  /* ================== СОХРАНЕНИЕ ================== */
-  function save() {
-    localStorage.setItem('fin_transactions', JSON.stringify(transactions));
-  }
+  // --- СОХРАНЕНИЕ ---
+  function save() { localStorage.setItem('fin_transactions', JSON.stringify(transactions)); }
   function saveCategories() {
     localStorage.setItem('fin_income_cats', JSON.stringify(incomeCategories));
     localStorage.setItem('fin_expense_cats', JSON.stringify(expenseCategories));
   }
 
-  /* ================== ФОРМАТИРОВАНИЕ ================== */
-  function formatMoney(n) {
-    return n.toLocaleString('ru-RU', { maximumFractionDigits: 0 }) + ' ₽';
-  }
+  // --- ФОРМАТИРОВАНИЕ ---
+  function formatMoney(n) { return n.toLocaleString('ru-RU', { maximumFractionDigits: 0 }) + ' ₽'; }
   function formatDate(iso) {
     const d = new Date(iso);
-    return d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short' }) +
-           ' · ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short' }) + ' · ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   }
   function escapeHtml(str) {
     const div = document.createElement('div');
@@ -622,33 +291,31 @@
     return div.innerHTML;
   }
 
-  /* ================== ОБНОВЛЕНИЕ СЕЛЕКТА КАТЕГОРИЙ ================== */
+  // --- СЕЛЕКТ КАТЕГОРИЙ ---
   function updateCategorySelect() {
     const select = document.getElementById('category');
     select.innerHTML = '';
-    
-    const optgroupIncome = document.createElement('optgroup');
-    optgroupIncome.label = 'Доходы';
+    const ogInc = document.createElement('optgroup');
+    ogInc.label = 'Доходы';
     incomeCategories.forEach(cat => {
       const opt = document.createElement('option');
-      opt.value = `income:${cat}`;
+      opt.value = 'income:' + cat;
       opt.textContent = cat;
-      optgroupIncome.appendChild(opt);
+      ogInc.appendChild(opt);
     });
-    if (incomeCategories.length > 0) select.appendChild(optgroupIncome);
-
-    const optgroupExpense = document.createElement('optgroup');
-    optgroupExpense.label = 'Расходы';
+    if (incomeCategories.length > 0) select.appendChild(ogInc);
+    const ogExp = document.createElement('optgroup');
+    ogExp.label = 'Расходы';
     expenseCategories.forEach(cat => {
       const opt = document.createElement('option');
-      opt.value = `expense:${cat}`;
+      opt.value = 'expense:' + cat;
       opt.textContent = cat;
-      optgroupExpense.appendChild(opt);
+      ogExp.appendChild(opt);
     });
-    if (expenseCategories.length > 0) select.appendChild(optgroupExpense);
+    if (expenseCategories.length > 0) select.appendChild(ogExp);
   }
 
-  /* ================== МОДАЛЬНОЕ ОКНО ================== */
+  // --- НАСТРОЙКИ (МОДАЛКА) ---
   function openSettings() {
     renderSettingsLists();
     document.getElementById('settingsModal').classList.add('open');
@@ -664,38 +331,25 @@
     incomeCategories.forEach((cat, index) => {
       const tag = document.createElement('div');
       tag.className = 'category-tag';
-      tag.innerHTML = `
-        <span>${escapeHtml(cat)}</span>
-        <button class="delete-cat" onclick="removeCategory('income', ${index})">×</button>
-      `;
+      tag.innerHTML = '<span>' + escapeHtml(cat) + '</span><button class="delete-cat" onclick="removeCategory(\'income\', ' + index + ')">×</button>';
       incList.appendChild(tag);
     });
-
     const expList = document.getElementById('expenseCategoryList');
     expList.innerHTML = expenseCategories.length === 0 ? '<span style="color:#666;font-size:0.9rem">Нет категорий</span>' : '';
     expenseCategories.forEach((cat, index) => {
       const tag = document.createElement('div');
       tag.className = 'category-tag';
-      tag.innerHTML = `
-        <span>${escapeHtml(cat)}</span>
-        <button class="delete-cat" onclick="removeCategory('expense', ${index})">×</button>
-      `;
+      tag.innerHTML = '<span>' + escapeHtml(cat) + '</span><button class="delete-cat" onclick="removeCategory(\'expense\', ' + index + ')">×</button>';
       expList.appendChild(tag);
     });
   }
 
   function addCategory(type) {
-    const inputId = type === 'income' ? 'newIncomeCat' : 'newExpenseCat';
-    const input = document.getElementById(inputId);
+    const input = document.getElementById(type === 'income' ? 'newIncomeCat' : 'newExpenseCat');
     const val = input.value.trim();
     if (!val) return;
-
     const list = type === 'income' ? incomeCategories : expenseCategories;
-    if (list.includes(val)) {
-      alert('Такая категория уже есть!');
-      return;
-    }
-    
+    if (list.includes(val)) { alert('Такая категория уже есть!'); return; }
     list.push(val);
     input.value = '';
     saveCategories();
@@ -711,28 +365,24 @@
     updateCategorySelect();
   }
 
-  /* ================== ФИЛЬТР ПО МЕСЯЦАМ ================== */
+  // --- ФИЛЬТР МЕСЯЦЕВ ---
   function updateMonthFilter() {
     const select = document.getElementById('monthFilter');
     const currentVal = select.value;
-    
     const months = new Set();
     transactions.forEach(t => {
       const d = new Date(t.date);
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
       months.add(key);
     });
-
     const sortedMonths = Array.from(months).sort().reverse();
-    
     let options = '<option value="all">Всё время</option>';
     sortedMonths.forEach(m => {
-      const [year, month] = m.split('-');
-      const date = new Date(year, month - 1);
+      const parts = m.split('-');
+      const date = new Date(parts[0], parts[1] - 1);
       const label = date.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
-      options += `<option value="${m}">${label}</option>`;
+      options += '<option value="' + m + '">' + label + '</option>';
     });
-
     select.innerHTML = options;
     if (currentVal && (currentVal === 'all' || sortedMonths.includes(currentVal))) {
       select.value = currentVal;
@@ -741,7 +391,7 @@
     }
   }
 
-  /* ================== ДОБАВЛЕНИЕ ТРАНЗАКЦИИ ================== */
+  // --- ДОБАВЛЕНИЕ ТРАНЗАКЦИИ ---
   function addTransaction(type) {
     const amountInput = document.getElementById('amount');
     const categoryInput = document.getElementById('category');
@@ -756,45 +406,29 @@
     }
 
     const rawCat = categoryInput.value;
-    if (!rawCat) {
-      alert('Сначала добавьте категорию в настройках (⚙️)');
-      return;
-    }
-    
+    if (!rawCat) { alert('Сначала добавьте категорию в настройках.'); return; }
     const parts = rawCat.split(':');
     const catType = parts[0];
     const categoryName = parts.slice(1).join(':');
 
-    // Если тип не совпадает (нажали +Доход, а выбрана категория расхода)
-    // просто берем первую доступную категорию нужного типа
     let finalCategory = categoryName;
     if (type === 'income' && catType !== 'income') {
-      if (incomeCategories.length === 0) {
-        alert('У вас нет категорий доходов. Добавьте их в настройках (⚙️).');
-        return;
-      }
+      if (incomeCategories.length === 0) { alert('Добавьте категории доходов.'); return; }
       finalCategory = incomeCategories[0];
     } else if (type === 'expense' && catType !== 'expense') {
-      if (expenseCategories.length === 0) {
-        alert('У вас нет категорий расходов. Добавьте их в настройках (⚙️).');
-        return;
-      }
+      if (expenseCategories.length === 0) { alert('Добавьте категории расходов.'); return; }
       finalCategory = expenseCategories[0];
     }
 
     transactions.unshift({
       id: Date.now() + Math.random(),
-      type,
-      amount,
-      category: finalCategory,
-      note: noteInput.value.trim(),
-      date: new Date().toISOString()
+      type: type, amount: amount, category: finalCategory,
+      note: noteInput.value.trim(), date: new Date().toISOString()
     });
 
     save();
     updateMonthFilter();
     render();
-
     amountInput.value = '';
     noteInput.value = '';
     amountInput.focus();
@@ -814,27 +448,23 @@
     render();
   }
 
-  /* ================== ОТРИСОВКА ================== */
+  // --- ОТРИСОВКА ---
   function render() {
     const monthFilter = document.getElementById('monthFilter').value;
-    
     let filtered = transactions.filter(t => {
       const matchesType = currentFilter === 'all' || t.type === currentFilter;
-      
       let matchesMonth = true;
       if (monthFilter !== 'all') {
         const d = new Date(t.date);
-        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
         matchesMonth = (key === monthFilter);
       }
-      
       return matchesType && matchesMonth;
     });
 
     let income = 0, expense = 0;
     filtered.forEach(t => {
-      if (t.type === 'income') income += t.amount;
-      else expense += t.amount;
+      if (t.type === 'income') income += t.amount; else expense += t.amount;
     });
 
     document.getElementById('totalIncome').textContent = formatMoney(income);
@@ -842,13 +472,8 @@
     document.getElementById('balance').textContent = formatMoney(income - expense);
 
     const list = document.getElementById('transactionsList');
-    
     if (filtered.length === 0) {
-      list.innerHTML = `
-        <div class="empty-state">
-          <div class="emoji">🌙</div>
-          <p>Здесь пока пусто</p>
-        </div>`;
+      list.innerHTML = '<div class="empty-state"><div class="emoji">🌙</div><p>Здесь пока пусто</p></div>';
       return;
     }
 
@@ -857,35 +482,27 @@
       const icon = isIncome ? '↗' : '↘';
       const amountClass = isIncome ? 'amount-income' : 'amount-expense';
       const sign = isIncome ? '+' : '−';
-      const note = t.note ? ` · ${escapeHtml(t.note)}` : '';
-
-      return `
-        <div class="transaction">
-          <div class="transaction-info">
-            <div class="transaction-icon" style="color: ${isIncome ? 'var(--income)' : 'var(--expense)'}">${icon}</div>
-            <div>
-              <div class="transaction-category">${escapeHtml(t.category)}${note}</div>
-              <div class="transaction-date">${formatDate(t.date)}</div>
-            </div>
-          </div>
-          <div style="display:flex; align-items:center;">
-            <span class="transaction-amount ${amountClass}">${sign}${formatMoney(t.amount)}</span>
-            <button class="delete-btn" onclick="deleteTransaction(${t.id})" title="Удалить">×</button>
-          </div>
-        </div>`;
+      const note = t.note ? ' · ' + escapeHtml(t.note) : '';
+      return '<div class="transaction">' +
+        '<div class="transaction-info">' +
+          '<div class="transaction-icon" style="color: ' + (isIncome ? 'var(--income)' : 'var(--expense)') + '">' + icon + '</div>' +
+          '<div><div class="transaction-category">' + escapeHtml(t.category) + note + '</div>' +
+          '<div class="transaction-date">' + formatDate(t.date) + '</div></div></div>' +
+        '<div style="display:flex; align-items:center;">' +
+          '<span class="transaction-amount ' + amountClass + '">' + sign + formatMoney(t.amount) + '</span>' +
+          '<button class="delete-btn" onclick="deleteTransaction(' + t.id + ')" title="Удалить">×</button>' +
+        '</div></div>';
     }).join('');
   }
 
-  /* ================== ИНИЦИАЛИЗАЦИЯ ================== */
+  // --- ИНИЦИАЛИЗАЦИЯ ---
   document.getElementById('amount').addEventListener('keypress', e => {
     if (e.key === 'Enter') addTransaction('expense');
   });
 
-  // Запуск при загрузке
   updateCategorySelect();
   updateMonthFilter();
   render();
-
 </script>
 </body>
 </html>
