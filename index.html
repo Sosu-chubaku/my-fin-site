@@ -71,15 +71,40 @@
   
   h2 { font-size: 1rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 22px; }
   .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .form-grid input, .form-grid select {
+  .form-grid input, .form-grid select, .form-input-custom {
     background: rgba(255,255,255,0.04); border: 1px solid rgba(255,150,80,0.2); border-radius: 14px;
     padding: 15px 18px; color: var(--text); font-family: inherit; font-size: 0.98rem;
     transition: border-color 0.25s, box-shadow 0.25s, background 0.25s; outline: none; width: 100%;
   }
   .form-grid input::placeholder { color: #55555f; }
-  .form-grid input:focus, .form-grid select:focus { border-color: rgba(255,150,80,0.55); background: rgba(255,255,255,0.06); box-shadow: 0 0 20px rgba(255,140,58,0.15); }
+  .form-grid input:focus, .form-grid select:focus, .form-input-custom:focus { border-color: rgba(255,150,80,0.55); background: rgba(255,255,255,0.06); box-shadow: 0 0 20px rgba(255,140,58,0.15); }
   .form-grid select option, .form-grid select optgroup { background: #15151c; color: var(--text); }
   .form-grid .full { grid-column: 1 / -1; }
+  
+  /* Кастомный селект категории */
+  .custom-select-wrapper {
+    position: relative;
+    width: 100%;
+  }
+  .form-input-custom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .form-input-custom::after {
+    content: '';
+    width: 14px;
+    height: 14px;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8c3a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    margin-left: 10px;
+    flex-shrink: 0;
+  }
+
   .btn-group { display: flex; gap: 14px; }
   .btn {
     font-family: inherit; font-size: 1rem; font-weight: 500; padding: 15px 22px; border-radius: 14px;
@@ -140,20 +165,22 @@
   .period-btn:focus { border-color: rgba(255,150,80,0.5); }
   
   /* Глобальное меню — fixed позиционирование, всегда поверх */
-  .period-menu-global {
+  .period-menu-global, .category-menu-global {
     position: fixed;
     background: #0a0a0d;
     border: 1px solid var(--orange-glow);
     border-radius: 14px;
     padding: 6px;
     min-width: 180px;
+    max-height: 300px;
+    overflow-y: auto;
     box-shadow: 0 20px 60px rgba(0,0,0,1), 0 0 30px rgba(255,140,58,0.3);
     display: none;
     flex-direction: column;
     z-index: 99999;
   }
-  .period-menu-global.open { display: flex; }
-  .period-option-global {
+  .period-menu-global.open, .category-menu-global.open { display: flex; }
+  .period-option-global, .category-option-global {
     padding: 10px 14px;
     border-radius: 8px;
     cursor: pointer;
@@ -162,8 +189,19 @@
     transition: all 0.2s;
     background: transparent;
   }
-  .period-option-global:hover { background: rgba(255,255,255,0.08); color: var(--text); }
-  .period-option-global.active { background: rgba(255,140,58,0.2); color: var(--orange); }
+  .period-option-global:hover, .category-option-global:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+  .period-option-global.active, .category-option-global.active { background: rgba(255,140,58,0.2); color: var(--orange); }
+  
+  /* Заголовок группы в меню категорий */
+  .category-group-header {
+    padding: 8px 14px 4px;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    opacity: 0.6;
+    pointer-events: none;
+  }
 
   .sub-period-select {
     font-family: inherit; font-size: 0.92rem; padding: 10px 16px; border-radius: 999px;
@@ -265,7 +303,14 @@
       </div>
       <div class="form-grid">
         <input type="number" id="amount" placeholder="Сумма" min="0" step="1" inputmode="numeric">
-        <select id="category"></select>
+        
+        <!-- Кастомный селект категории -->
+        <div class="custom-select-wrapper">
+          <div class="form-input-custom" id="categoryBtn" onclick="toggleCategoryMenu(event)">
+            <span id="categoryBtnText">Выберите категорию</span>
+          </div>
+        </div>
+        
         <input type="text" id="note" placeholder="Комментарий (необязательно)" class="full">
         <div class="btn-group full">
           <button class="btn btn-income" onclick="addTransaction('income')">+ Доход</button>
@@ -297,13 +342,16 @@
   </div>
 </div>
 
-<!-- Меню выбора периода — вынесено в самый конец body, поверх всего -->
+<!-- Меню выбора периода -->
 <div class="period-menu-global" id="periodMenu">
   <div class="period-option-global active" onclick="selectPeriodType('all', this)">Всё время</div>
   <div class="period-option-global" onclick="selectPeriodType('year', this)">Год</div>
   <div class="period-option-global" onclick="selectPeriodType('month', this)">Месяц</div>
   <div class="period-option-global" onclick="selectPeriodType('day', this)">День</div>
 </div>
+
+<!-- Меню выбора категории -->
+<div class="category-menu-global" id="categoryMenu"></div>
 
 <div class="modal-overlay" id="settingsModal">
   <div class="modal">
@@ -340,6 +388,9 @@
   let currentFilter = 'all';
   let currentPeriodType = 'all'; 
   let currentSubPeriod = '';
+  
+  // Выбранная категория (хранит строку вида "income:Зарплата" или "expense:Еда")
+  let selectedCategoryRaw = '';
 
   const DEFAULT_INCOME_CATS = ['Зарплата', 'Фриланс', 'Подарок', 'Инвестиции'];
   const DEFAULT_EXPENSE_CATS = ['Еда', 'Транспорт', 'Жильё', 'Развлечения', 'Здоровье', 'Покупки'];
@@ -364,36 +415,118 @@
     return div.innerHTML;
   }
 
-  function updateCategorySelect() {
-    const select = document.getElementById('category');
-    select.innerHTML = '';
-    const ogInc = document.createElement('optgroup');
-    ogInc.label = 'Доходы';
-    incomeCategories.forEach(cat => {
-      const opt = document.createElement('option');
-      opt.value = 'income:' + cat;
-      opt.textContent = cat;
-      ogInc.appendChild(opt);
-    });
-    if (incomeCategories.length > 0) select.appendChild(ogInc);
-    const ogExp = document.createElement('optgroup');
-    ogExp.label = 'Расходы';
-    expenseCategories.forEach(cat => {
-      const opt = document.createElement('option');
-      opt.value = 'expense:' + cat;
-      opt.textContent = cat;
-      ogExp.appendChild(opt);
-    });
-    if (expenseCategories.length > 0) select.appendChild(ogExp);
+  // --- КАСТОМНЫЙ СЕЛЕКТ КАТЕГОРИЙ ---
+  
+  function renderCategoryMenu() {
+    const menu = document.getElementById('categoryMenu');
+    menu.innerHTML = '';
+    
+    // Группа доходов
+    if (incomeCategories.length > 0) {
+      const headerInc = document.createElement('div');
+      headerInc.className = 'category-group-header';
+      headerInc.textContent = 'Доходы';
+      menu.appendChild(headerInc);
+      
+      incomeCategories.forEach(cat => {
+        const opt = document.createElement('div');
+        opt.className = 'category-option-global';
+        const val = 'income:' + cat;
+        if (val === selectedCategoryRaw) opt.classList.add('active');
+        opt.textContent = cat;
+        opt.onclick = () => selectCategory(val, cat);
+        menu.appendChild(opt);
+      });
+    }
+    
+    // Группа расходов
+    if (expenseCategories.length > 0) {
+      const headerExp = document.createElement('div');
+      headerExp.className = 'category-group-header';
+      headerExp.textContent = 'Расходы';
+      menu.appendChild(headerExp);
+      
+      expenseCategories.forEach(cat => {
+        const opt = document.createElement('div');
+        opt.className = 'category-option-global';
+        const val = 'expense:' + cat;
+        if (val === selectedCategoryRaw) opt.classList.add('active');
+        opt.textContent = cat;
+        opt.onclick = () => selectCategory(val, cat);
+        menu.appendChild(opt);
+      });
+    }
+    
+    if (incomeCategories.length === 0 && expenseCategories.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'category-group-header';
+      empty.textContent = 'Нет категорий';
+      menu.appendChild(empty);
+    }
   }
 
+  function toggleCategoryMenu(e) {
+    e.stopPropagation();
+    const menu = document.getElementById('categoryMenu');
+    const btn = document.getElementById('categoryBtn');
+    
+    // Закрываем меню периода, если оно открыто
+    document.getElementById('periodMenu').classList.remove('open');
+    
+    if (menu.classList.contains('open')) {
+      menu.classList.remove('open');
+      return;
+    }
+    
+    // Перестраиваем содержимое меню (актуальные категории)
+    renderCategoryMenu();
+    
+    const rect = btn.getBoundingClientRect();
+    menu.style.top = (rect.bottom + 8) + 'px';
+    menu.style.left = rect.left + 'px';
+    menu.style.width = rect.width + 'px';
+    menu.classList.add('open');
+  }
+
+  function selectCategory(val, text) {
+    selectedCategoryRaw = val;
+    document.getElementById('categoryBtnText').textContent = text;
+    document.getElementById('categoryMenu').classList.remove('open');
+  }
+
+  // Закрытие меню при клике вне
+  document.addEventListener('click', function(e) {
+    const periodMenu = document.getElementById('periodMenu');
+    const periodBtn = document.getElementById('periodMainBtn');
+    if (periodMenu.classList.contains('open') && !periodMenu.contains(e.target) && e.target !== periodBtn) {
+      periodMenu.classList.remove('open');
+    }
+    
+    const catMenu = document.getElementById('categoryMenu');
+    const catBtn = document.getElementById('categoryBtn');
+    if (catMenu.classList.contains('open') && !catMenu.contains(e.target) && !catBtn.contains(e.target)) {
+      catMenu.classList.remove('open');
+    }
+  });
+
+  // --- МОДАЛКА НАСТРОЕК ---
   function openSettings() {
     renderSettingsLists();
     document.getElementById('settingsModal').classList.add('open');
   }
   function closeSettings() {
     document.getElementById('settingsModal').classList.remove('open');
-    updateCategorySelect();
+    // Если категория, которая была выбрана, удалена — сбрасываем выбор
+    if (selectedCategoryRaw) {
+      const parts = selectedCategoryRaw.split(':');
+      const type = parts[0];
+      const name = parts.slice(1).join(':');
+      const list = type === 'income' ? incomeCategories : expenseCategories;
+      if (!list.includes(name)) {
+        selectedCategoryRaw = '';
+        document.getElementById('categoryBtnText').textContent = 'Выберите категорию';
+      }
+    }
   }
   
   function renderSettingsLists() {
@@ -425,22 +558,30 @@
     input.value = '';
     saveCategories();
     renderSettingsLists();
-    updateCategorySelect();
   }
 
   function removeCategory(type, index) {
     const list = type === 'income' ? incomeCategories : expenseCategories;
+    const removedName = list[index];
     list.splice(index, 1);
     saveCategories();
     renderSettingsLists();
-    updateCategorySelect();
+    
+    // Если удаляем выбранную категорию — сбрасываем
+    if (selectedCategoryRaw === type + ':' + removedName) {
+      selectedCategoryRaw = '';
+      document.getElementById('categoryBtnText').textContent = 'Выберите категорию';
+    }
   }
 
-  // Показываем меню под кнопкой, позиционируя через JS
+  // --- ФИЛЬТР ПЕРИОДА ---
   function togglePeriodMenu(e) {
     e.stopPropagation();
     const menu = document.getElementById('periodMenu');
     const btn = document.getElementById('periodMainBtn');
+    
+    // Закрываем меню категорий
+    document.getElementById('categoryMenu').classList.remove('open');
     
     if (menu.classList.contains('open')) {
       menu.classList.remove('open');
@@ -452,14 +593,6 @@
     menu.style.left = rect.left + 'px';
     menu.classList.add('open');
   }
-
-  document.addEventListener('click', function(e) {
-    const menu = document.getElementById('periodMenu');
-    const btn = document.getElementById('periodMainBtn');
-    if (menu.classList.contains('open') && !menu.contains(e.target) && e.target !== btn) {
-      menu.classList.remove('open');
-    }
-  });
 
   function selectPeriodType(type, el) {
     currentPeriodType = type;
@@ -524,9 +657,9 @@
     }
   }
 
+  // --- ДОБАВЛЕНИЕ ТРАНЗАКЦИИ ---
   function addTransaction(type) {
     const amountInput = document.getElementById('amount');
-    const categoryInput = document.getElementById('category');
     const noteInput = document.getElementById('note');
 
     const amount = parseInt(amountInput.value, 10);
@@ -537,13 +670,17 @@
       return;
     }
 
-    const rawCat = categoryInput.value;
-    if (!rawCat) { alert('Сначала добавьте категорию в настройках.'); return; }
-    const parts = rawCat.split(':');
+    if (!selectedCategoryRaw) {
+      alert('Сначала выберите категорию.');
+      return;
+    }
+    
+    const parts = selectedCategoryRaw.split(':');
     const catType = parts[0];
     const categoryName = parts.slice(1).join(':');
 
     let finalCategory = categoryName;
+    // Если выбрана категория из другого типа — подставляем первую доступную нужного
     if (type === 'income' && catType !== 'income') {
       if (incomeCategories.length === 0) { alert('Добавьте категории доходов.'); return; }
       finalCategory = incomeCategories[0];
@@ -655,7 +792,6 @@
     if (e.key === 'Enter') addTransaction('expense');
   });
 
-  updateCategorySelect();
   render();
 </script>
 </body>
