@@ -563,4 +563,115 @@
     }
 
     transactions.unshift({
-      id
+      id: Date.now() + Math.random(),
+      type: type, amount: amount, category: finalCategory,
+      note: noteInput.value.trim(), date: new Date().toISOString()
+    });
+
+    save();
+    
+    // Если активен фильтр по периоду, обновляем опции
+    if (currentPeriodType !== 'all') {
+      updateSubPeriodOptions(currentPeriodType);
+    }
+    
+    render();
+    amountInput.value = '';
+    noteInput.value = '';
+    amountInput.focus();
+  }
+
+  function deleteTransaction(id) {
+    transactions = transactions.filter(t => t.id !== id);
+    save();
+    if (currentPeriodType !== 'all') {
+      updateSubPeriodOptions(currentPeriodType);
+    }
+    render();
+  }
+
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  // --- ОТРИСОВКА ---
+  function render() {
+    // Обновляем текущее значение саб-селекта, если он показан
+    if (currentPeriodType !== 'all') {
+      const subSelect = document.getElementById('subPeriodSelect');
+      if (subSelect.options.length > 0) {
+        currentSubPeriod = subSelect.value;
+      } else {
+        currentSubPeriod = '';
+      }
+    }
+
+    let filtered = transactions.filter(t => {
+      const matchesType = currentFilter === 'all' || t.type === currentFilter;
+      
+      let matchesPeriod = true;
+      if (currentPeriodType !== 'all' && currentSubPeriod) {
+        const d = new Date(t.date);
+        if (currentPeriodType === 'year') {
+          matchesPeriod = (d.getFullYear().toString() === currentSubPeriod);
+        } else if (currentPeriodType === 'month') {
+          const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+          matchesPeriod = (key === currentSubPeriod);
+        } else if (currentPeriodType === 'day') {
+          const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          matchesPeriod = (key === currentSubPeriod);
+        }
+      } else if (currentPeriodType !== 'all' && !currentSubPeriod) {
+        // Если тип выбран, но данных нет — показываем пусто
+        matchesPeriod = false; 
+      }
+
+      return matchesType && matchesPeriod;
+    });
+
+    let income = 0, expense = 0;
+    filtered.forEach(t => {
+      if (t.type === 'income') income += t.amount; else expense += t.amount;
+    });
+
+    document.getElementById('totalIncome').textContent = formatMoney(income);
+    document.getElementById('totalExpense').textContent = formatMoney(expense);
+    document.getElementById('balance').textContent = formatMoney(income - expense);
+
+    const list = document.getElementById('transactionsList');
+    if (filtered.length === 0) {
+      list.innerHTML = '<div class="empty-state"><div class="emoji">🌙</div><p>Здесь пока пусто</p></div>';
+      return;
+    }
+
+    list.innerHTML = filtered.map(t => {
+      const isIncome = t.type === 'income';
+      const icon = isIncome ? '↗' : '↘';
+      const amountClass = isIncome ? 'amount-income' : 'amount-expense';
+      const sign = isIncome ? '+' : '−';
+      const note = t.note ? ' · ' + escapeHtml(t.note) : '';
+      return '<div class="transaction">' +
+        '<div class="transaction-info">' +
+          '<div class="transaction-icon" style="color: ' + (isIncome ? 'var(--income)' : 'var(--expense)') + '">' + icon + '</div>' +
+          '<div><div class="transaction-category">' + escapeHtml(t.category) + note + '</div>' +
+          '<div class="transaction-date">' + formatDate(t.date) + '</div></div></div>' +
+        '<div style="display:flex; align-items:center;">' +
+          '<span class="transaction-amount ' + amountClass + '">' + sign + formatMoney(t.amount) + '</span>' +
+          '<button class="delete-btn" onclick="deleteTransaction(' + t.id + ')" title="Удалить">×</button>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  // --- ИНИЦИАЛИЗАЦИЯ ---
+  document.getElementById('amount').addEventListener('keypress', e => {
+    if (e.key === 'Enter') addTransaction('expense');
+  });
+
+  updateCategorySelect();
+  render();
+</script>
+</body>
+</html>
