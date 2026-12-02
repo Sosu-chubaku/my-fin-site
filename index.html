@@ -16,7 +16,32 @@
     --income: #86efac;
     --expense: #fca5a5;
     --balance: #93c5fd;
+    --card-bg: rgba(255, 255, 255, 0.025);
+    --input-bg: rgba(255,255,255,0.04);
+    --input-border: rgba(255,150,80,0.2);
+    --menu-bg: #0a0a0d;
+    --hover-bg: rgba(255,255,255,0.08);
+    --btn-text: #000;
   }
+
+  /* Светлая тема */
+  body.light-theme {
+    --bg: #f0f2f8;
+    --text: #1a1a2e;
+    --text-dim: #6b7280;
+    --orange: #e67320;
+    --orange-glow: rgba(230, 115, 32, 0.35);
+    --income: #16a34a;
+    --expense: #dc2626;
+    --balance: #2563eb;
+    --card-bg: rgba(255, 255, 255, 0.65);
+    --input-bg: rgba(255, 255, 255, 0.8);
+    --input-border: rgba(230, 115, 32, 0.3);
+    --menu-bg: #ffffff;
+    --hover-bg: rgba(0,0,0,0.05);
+    --btn-text: #fff;
+  }
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body {
     background: var(--bg);
@@ -25,6 +50,7 @@
     min-height: 100vh;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
+    transition: background 0.4s ease, color 0.4s ease;
   }
   body::before {
     content: '';
@@ -32,6 +58,10 @@
     top: -30%; right: -20%; width: 80vw; height: 80vw;
     background: radial-gradient(circle, rgba(255,140,58,0.07) 0%, transparent 65%);
     pointer-events: none; z-index: 0;
+    transition: opacity 0.4s;
+  }
+  body.light-theme::before {
+    background: radial-gradient(circle, rgba(230,115,32,0.06) 0%, transparent 65%);
   }
   body::after {
     content: '';
@@ -39,18 +69,60 @@
     bottom: -30%; left: -20%; width: 70vw; height: 70vw;
     background: radial-gradient(circle, rgba(147,197,253,0.04) 0%, transparent 65%);
     pointer-events: none; z-index: 0;
+    transition: opacity 0.4s;
+  }
+  body.light-theme::after {
+    background: radial-gradient(circle, rgba(37,99,235,0.05) 0%, transparent 65%);
   }
   .site { position: relative; z-index: 1; }
   .container { max-width: 960px; margin: 0 auto; padding: 90px 28px 120px; }
-  .header { text-align: center; margin-bottom: 70px; }
+  .header { text-align: center; margin-bottom: 70px; position: relative; }
   .header h1 { font-size: 72px; font-weight: 700; letter-spacing: 0.04em; color: var(--orange); text-shadow: 0 0 40px rgba(255, 140, 58, 0.4); }
   
+  /* Кнопка переключения темы */
+  .theme-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid var(--orange-glow);
+    background: var(--card-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    color: var(--orange);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    box-shadow: 0 0 15px rgba(255,140,58,0.15);
+  }
+  .theme-toggle:hover {
+    box-shadow: 0 0 25px rgba(255,140,58,0.3);
+    transform: scale(1.05);
+  }
+  .theme-toggle:active { transform: scale(0.92); }
+  .theme-toggle svg {
+    width: 24px;
+    height: 24px;
+    transition: transform 0.4s ease, opacity 0.3s ease;
+  }
+  .theme-toggle .sun-icon { display: block; }
+  .theme-toggle .moon-icon { display: none; }
+  body.light-theme .theme-toggle .sun-icon { display: none; }
+  body.light-theme .theme-toggle .moon-icon { display: block; }
+  
   .card {
-    position: relative; background: rgba(255, 255, 255, 0.025);
+    position: relative; background: var(--card-bg);
     border: 1px solid var(--orange-glow); border-radius: 26px; padding: 34px;
     margin-bottom: 28px;
-    box-shadow: 0 0 15px rgba(255,140,58,0.22), 0 0 30px rgba(255,140,58,0.08), inset 0 0 20px rgba(255,140,58,0.05);
+    box-shadow: 0 0 15px rgba(255,140,58,0.15), 0 0 30px rgba(255,140,58,0.05), inset 0 0 20px rgba(255,140,58,0.03);
     opacity: 0; transform: translateY(24px); animation: fadeInUp 0.8s ease forwards;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    transition: background 0.4s, border-color 0.4s;
   }
   .card:nth-child(1) { animation-delay: 0.1s; }
   .card:nth-child(2) { animation-delay: 0.2s; }
@@ -59,12 +131,16 @@
   @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
   
   .balance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .balance-item { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; padding: 28px 20px; text-align: center; }
+  .balance-item { background: var(--input-bg); border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; padding: 28px 20px; text-align: center; transition: background 0.4s, border-color 0.4s; }
+  body.light-theme .balance-item { border-color: rgba(0,0,0,0.08); }
   .balance-item.income { border-color: rgba(134,239,172,0.2); }
+  body.light-theme .balance-item.income { border-color: rgba(22,163,74,0.25); }
   .balance-item.income .value { color: var(--income); }
   .balance-item.expense { border-color: rgba(252,165,165,0.2); }
+  body.light-theme .balance-item.expense { border-color: rgba(220,38,38,0.25); }
   .balance-item.expense .value { color: var(--expense); }
   .balance-item.total { border-color: rgba(147,197,253,0.22); }
+  body.light-theme .balance-item.total { border-color: rgba(37,99,235,0.25); }
   .balance-item.total .value { color: var(--balance); }
   .balance-item .label { font-size: 0.85rem; color: var(--text-dim); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; }
   .balance-item .value { font-size: 1.7rem; font-weight: 500; }
@@ -72,20 +148,16 @@
   h2 { font-size: 1rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 22px; }
   .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .form-grid input, .form-grid select, .form-input-custom {
-    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,150,80,0.2); border-radius: 14px;
+    background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 14px;
     padding: 15px 18px; color: var(--text); font-family: inherit; font-size: 0.98rem;
     transition: border-color 0.25s, box-shadow 0.25s, background 0.25s; outline: none; width: 100%;
   }
-  .form-grid input::placeholder { color: #55555f; }
-  .form-grid input:focus, .form-grid select:focus, .form-input-custom:focus { border-color: rgba(255,150,80,0.55); background: rgba(255,255,255,0.06); box-shadow: 0 0 20px rgba(255,140,58,0.15); }
-  .form-grid select option, .form-grid select optgroup { background: #15151c; color: var(--text); }
+  .form-grid input::placeholder { color: var(--text-dim); }
+  .form-grid input:focus, .form-grid select:focus, .form-input-custom:focus { border-color: rgba(255,150,80,0.55); background: var(--input-bg); box-shadow: 0 0 20px rgba(255,140,58,0.15); }
+  .form-grid select option, .form-grid select optgroup { background: var(--menu-bg); color: var(--text); }
   .form-grid .full { grid-column: 1 / -1; }
   
-  /* Кастомный селект категории */
-  .custom-select-wrapper {
-    position: relative;
-    width: 100%;
-  }
+  .custom-select-wrapper { position: relative; width: 100%; }
   .form-input-custom {
     display: flex;
     justify-content: space-between;
@@ -147,9 +219,11 @@
     border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02);
     color: var(--text-dim); cursor: pointer; transition: all 0.25s;
   }
+  body.light-theme .filter-btn { border-color: rgba(0,0,0,0.1); background: rgba(255,255,255,0.4); }
   .filter-btn:hover { color: var(--text); border-color: rgba(255,150,80,0.3); }
   .filter-btn:active { transform: scale(0.94); }
   .filter-btn.active { background: rgba(255,140,58,0.1); border-color: rgba(255,150,80,0.5); color: var(--orange); box-shadow: 0 0 18px rgba(255,140,58,0.2); }
+  body.light-theme .filter-btn.active { background: rgba(230,115,32,0.12); }
 
   .period-btn {
     font-family: inherit; font-size: 0.92rem; padding: 10px 38px 10px 16px; border-radius: 999px;
@@ -161,23 +235,27 @@
     background-position: right 12px center;
     background-size: 14px;
   }
+  body.light-theme .period-btn { border-color: rgba(0,0,0,0.1); background-color: rgba(255,255,255,0.4); }
   .period-btn:hover { border-color: rgba(255,150,80,0.3); }
   .period-btn:focus { border-color: rgba(255,150,80,0.5); }
   
-  /* Глобальное меню — fixed позиционирование, всегда поверх */
   .period-menu-global, .category-menu-global {
     position: fixed;
-    background: #0a0a0d;
+    background: var(--menu-bg);
     border: 1px solid var(--orange-glow);
     border-radius: 14px;
     padding: 6px;
     min-width: 180px;
     max-height: 300px;
     overflow-y: auto;
-    box-shadow: 0 20px 60px rgba(0,0,0,1), 0 0 30px rgba(255,140,58,0.3);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 30px rgba(255,140,58,0.2);
     display: none;
     flex-direction: column;
     z-index: 99999;
+    transition: background 0.4s;
+  }
+  body.light-theme .period-menu-global, body.light-theme .category-menu-global {
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2), 0 0 30px rgba(230,115,32,0.15);
   }
   .period-menu-global.open, .category-menu-global.open { display: flex; }
   .period-option-global, .category-option-global {
@@ -189,10 +267,10 @@
     transition: all 0.2s;
     background: transparent;
   }
-  .period-option-global:hover, .category-option-global:hover { background: rgba(255,255,255,0.08); color: var(--text); }
-  .period-option-global.active, .category-option-global.active { background: rgba(255,140,58,0.2); color: var(--orange); }
+  .period-option-global:hover, .category-option-global:hover { background: var(--hover-bg); color: var(--text); }
+  .period-option-global.active, .category-option-global.active { background: rgba(255,140,58,0.15); color: var(--orange); }
+  body.light-theme .period-option-global.active, body.light-theme .category-option-global.active { background: rgba(230,115,32,0.15); }
   
-  /* Заголовок группы в меню категорий */
   .category-group-header {
     padding: 8px 14px 4px;
     font-size: 0.75rem;
@@ -208,50 +286,59 @@
     border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color: var(--text); cursor: pointer; outline: none;
     display: none;
   }
+  body.light-theme .sub-period-select { border-color: rgba(0,0,0,0.1); background: rgba(255,255,255,0.6); }
   .sub-period-select:focus { border-color: rgba(255,150,80,0.5); }
   .sub-period-select.show { display: inline-block; }
+  .sub-period-select option { background: var(--menu-bg); color: var(--text); }
 
   .modal-overlay {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0,0,0,0.85); z-index: 2000;
     display: none; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s;
   }
+  body.light-theme .modal-overlay { background: rgba(0,0,0,0.5); }
   .modal-overlay.open { display: flex; opacity: 1; }
   .modal {
-    background: #15151c; border: 1px solid var(--orange-glow); border-radius: 24px;
+    background: var(--menu-bg); border: 1px solid var(--orange-glow); border-radius: 24px;
     width: 90%; max-width: 500px; max-height: 80vh; display: flex; flex-direction: column;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.95), 0 0 40px rgba(255,140,58,0.2); transform: scale(0.95); transition: transform 0.3s;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 40px rgba(255,140,58,0.15); transform: scale(0.95); transition: transform 0.3s, background 0.4s;
   }
   .modal-overlay.open .modal { transform: scale(1); }
   .modal-header { padding: 24px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; }
+  body.light-theme .modal-header { border-bottom-color: rgba(0,0,0,0.08); }
   .modal-header h3 { font-size: 1.2rem; font-weight: 600; color: var(--orange); }
   .close-modal { background: none; border: none; color: var(--text-dim); font-size: 1.8rem; cursor: pointer; }
   .close-modal:hover { color: var(--text); }
   .modal-body { padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
   .category-group h4 { font-size: 0.9rem; color: var(--text-dim); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
   .category-list { display: flex; flex-wrap: wrap; gap: 8px; min-height: 30px; }
-  .category-tag { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.05); padding: 6px 12px; border-radius: 8px; font-size: 0.9rem; }
+  .category-tag { display: flex; align-items: center; gap: 6px; background: var(--hover-bg); padding: 6px 12px; border-radius: 8px; font-size: 0.9rem; }
   .delete-cat { background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.1rem; opacity: 0.7; }
   .delete-cat:hover { opacity: 1; }
   .add-cat-form { display: flex; gap: 10px; margin-top: 10px; }
-  .add-cat-form input { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px 12px; color: var(--text); outline: none; }
+  .add-cat-form input { flex: 1; background: var(--input-bg); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px 12px; color: var(--text); outline: none; }
+  body.light-theme .add-cat-form input { border-color: rgba(0,0,0,0.1); }
   .add-cat-form input:focus { border-color: var(--orange); }
   .add-cat-btn { background: rgba(255,140,58,0.2); color: var(--orange); border: none; border-radius: 8px; padding: 8px 16px; cursor: pointer; font-weight: 600; }
   .add-cat-btn:hover { background: rgba(255,140,58,0.3); }
   .modal-footer { padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.05); text-align: right; }
-  .save-btn { background: var(--orange); color: #000; border: none; padding: 12px 24px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: transform 0.2s; }
+  body.light-theme .modal-footer { border-top-color: rgba(0,0,0,0.08); }
+  .save-btn { background: var(--orange); color: var(--btn-text); border: none; padding: 12px 24px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: transform 0.2s; }
   .save-btn:active { transform: scale(0.95); }
 
   .transaction { display: flex; justify-content: space-between; align-items: center; padding: 18px 6px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  body.light-theme .transaction { border-bottom-color: rgba(0,0,0,0.06); }
   .transaction:last-child { border-bottom: none; }
   .transaction-info { display: flex; align-items: center; gap: 16px; }
-  .transaction-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.05); }
+  .transaction-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; background: var(--input-bg); border: 1px solid rgba(255,255,255,0.05); }
+  body.light-theme .transaction-icon { border-color: rgba(0,0,0,0.08); }
   .transaction-category { font-weight: 500; font-size: 1rem; }
   .transaction-date { font-size: 0.78rem; color: var(--text-dim); margin-top: 4px; letter-spacing: 0.03em; }
   .transaction-amount { font-weight: 500; font-size: 1.08rem; margin-right: 4px; }
   .amount-income { color: var(--income); }
   .amount-expense { color: var(--expense); }
   .delete-btn { background: none; border: none; color: #44444d; font-size: 1.4rem; cursor: pointer; margin-left: 8px; padding: 4px 8px; border-radius: 8px; transition: color 0.2s, background 0.2s, transform 0.12s; }
+  body.light-theme .delete-btn { color: #bbb; }
   .delete-btn:hover { color: var(--expense); background: rgba(252,165,165,0.08); }
   .delete-btn:active { transform: scale(0.85); }
   .empty-state { text-align: center; padding: 50px 20px; color: var(--text-dim); }
@@ -268,6 +355,8 @@
     .filters-container { flex-direction: column; align-items: stretch; }
     .period-btn { width: 100%; text-align: left; }
     .sub-period-select { width: 100%; }
+    .theme-toggle { width: 44px; height: 44px; }
+    .theme-toggle svg { width: 20px; height: 20px; }
   }
 </style>
 </head>
@@ -277,6 +366,24 @@
   <div class="container">
     <header class="header">
       <h1>Fin</h1>
+      <button class="theme-toggle" onclick="toggleTheme()" title="Сменить тему">
+        <!-- Иконка солнца (показывается в тёмной теме) -->
+        <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <!-- Иконка луны (показывается в светлой теме) -->
+        <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
     </header>
 
     <div class="card">
@@ -304,7 +411,6 @@
       <div class="form-grid">
         <input type="number" id="amount" placeholder="Сумма" min="0" step="1" inputmode="numeric">
         
-        <!-- Кастомный селект категории -->
         <div class="custom-select-wrapper">
           <div class="form-input-custom" id="categoryBtn" onclick="toggleCategoryMenu(event)">
             <span id="categoryBtnText">Выберите категорию</span>
@@ -342,7 +448,6 @@
   </div>
 </div>
 
-<!-- Меню выбора периода -->
 <div class="period-menu-global" id="periodMenu">
   <div class="period-option-global active" onclick="selectPeriodType('all', this)">Всё время</div>
   <div class="period-option-global" onclick="selectPeriodType('year', this)">Год</div>
@@ -350,7 +455,6 @@
   <div class="period-option-global" onclick="selectPeriodType('day', this)">День</div>
 </div>
 
-<!-- Меню выбора категории -->
 <div class="category-menu-global" id="categoryMenu"></div>
 
 <div class="modal-overlay" id="settingsModal">
@@ -384,12 +488,32 @@
 </div>
 
 <script>
+  // --- ТЕМА ---
+  function applyTheme(isLight) {
+    if (isLight) {
+      document.body.classList.add('light-theme');
+    } else {
+      document.body.classList.remove('light-theme');
+    }
+  }
+
+  function toggleTheme() {
+    const isLight = !document.body.classList.contains('light-theme');
+    applyTheme(isLight);
+    localStorage.setItem('fin_theme', isLight ? 'light' : 'dark');
+  }
+
+  // Инициализация темы
+  const savedTheme = localStorage.getItem('fin_theme');
+  if (savedTheme === 'light') {
+    applyTheme(true);
+  }
+
+  // --- ОСНОВНАЯ ЛОГИКА ---
   let transactions = JSON.parse(localStorage.getItem('fin_transactions') || '[]');
   let currentFilter = 'all';
   let currentPeriodType = 'all'; 
   let currentSubPeriod = '';
-  
-  // Выбранная категория (хранит строку вида "income:Зарплата" или "expense:Еда")
   let selectedCategoryRaw = '';
 
   const DEFAULT_INCOME_CATS = ['Зарплата', 'Фриланс', 'Подарок', 'Инвестиции'];
@@ -415,13 +539,10 @@
     return div.innerHTML;
   }
 
-  // --- КАСТОМНЫЙ СЕЛЕКТ КАТЕГОРИЙ ---
-  
   function renderCategoryMenu() {
     const menu = document.getElementById('categoryMenu');
     menu.innerHTML = '';
     
-    // Группа доходов
     if (incomeCategories.length > 0) {
       const headerInc = document.createElement('div');
       headerInc.className = 'category-group-header';
@@ -439,7 +560,6 @@
       });
     }
     
-    // Группа расходов
     if (expenseCategories.length > 0) {
       const headerExp = document.createElement('div');
       headerExp.className = 'category-group-header';
@@ -470,7 +590,6 @@
     const menu = document.getElementById('categoryMenu');
     const btn = document.getElementById('categoryBtn');
     
-    // Закрываем меню периода, если оно открыто
     document.getElementById('periodMenu').classList.remove('open');
     
     if (menu.classList.contains('open')) {
@@ -478,7 +597,6 @@
       return;
     }
     
-    // Перестраиваем содержимое меню (актуальные категории)
     renderCategoryMenu();
     
     const rect = btn.getBoundingClientRect();
@@ -494,7 +612,6 @@
     document.getElementById('categoryMenu').classList.remove('open');
   }
 
-  // Закрытие меню при клике вне
   document.addEventListener('click', function(e) {
     const periodMenu = document.getElementById('periodMenu');
     const periodBtn = document.getElementById('periodMainBtn');
@@ -509,14 +626,12 @@
     }
   });
 
-  // --- МОДАЛКА НАСТРОЕК ---
   function openSettings() {
     renderSettingsLists();
     document.getElementById('settingsModal').classList.add('open');
   }
   function closeSettings() {
     document.getElementById('settingsModal').classList.remove('open');
-    // Если категория, которая была выбрана, удалена — сбрасываем выбор
     if (selectedCategoryRaw) {
       const parts = selectedCategoryRaw.split(':');
       const type = parts[0];
@@ -567,20 +682,17 @@
     saveCategories();
     renderSettingsLists();
     
-    // Если удаляем выбранную категорию — сбрасываем
     if (selectedCategoryRaw === type + ':' + removedName) {
       selectedCategoryRaw = '';
       document.getElementById('categoryBtnText').textContent = 'Выберите категорию';
     }
   }
 
-  // --- ФИЛЬТР ПЕРИОДА ---
   function togglePeriodMenu(e) {
     e.stopPropagation();
     const menu = document.getElementById('periodMenu');
     const btn = document.getElementById('periodMainBtn');
     
-    // Закрываем меню категорий
     document.getElementById('categoryMenu').classList.remove('open');
     
     if (menu.classList.contains('open')) {
@@ -657,7 +769,6 @@
     }
   }
 
-  // --- ДОБАВЛЕНИЕ ТРАНЗАКЦИИ ---
   function addTransaction(type) {
     const amountInput = document.getElementById('amount');
     const noteInput = document.getElementById('note');
@@ -680,7 +791,6 @@
     const categoryName = parts.slice(1).join(':');
 
     let finalCategory = categoryName;
-    // Если выбрана категория из другого типа — подставляем первую доступную нужного
     if (type === 'income' && catType !== 'income') {
       if (incomeCategories.length === 0) { alert('Добавьте категории доходов.'); return; }
       finalCategory = incomeCategories[0];
