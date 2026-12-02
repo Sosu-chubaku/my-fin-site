@@ -93,7 +93,7 @@
   .btn-expense:hover { background: rgba(252,165,165,0.12); box-shadow: 0 0 25px rgba(252,165,165,0.2); }
   .btn-expense:active { box-shadow: 0 0 12px rgba(252,165,165,0.4); }
 
-  /* --- Стили для заголовка с шестерёнкой --- */
+  /* --- Заголовок с шестерёнкой --- */
   .card-header-row {
     display: flex;
     justify-content: space-between;
@@ -107,8 +107,16 @@
   }
   .settings-btn:hover { background: rgba(255,140,58,0.1); }
 
-  /* --- Фильтры --- */
-  .filters-container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+  /* --- Фильтры (исправлено, чтобы меню было поверх) --- */
+  .filters-container { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    flex-wrap: wrap; 
+    gap: 15px; 
+    position: relative; 
+    z-index: 50; /* Поднимает фильтры над карточкой истории */
+  }
   .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .filter-btn {
     font-family: inherit; font-size: 0.92rem; padding: 10px 22px; border-radius: 999px;
@@ -123,6 +131,7 @@
   .period-select-wrapper {
     position: relative;
     display: inline-block;
+    z-index: 60; /* Поднимает само меню и кнопку */
   }
   .period-btn {
     font-family: inherit; font-size: 0.92rem; padding: 10px 38px 10px 16px; border-radius: 999px;
@@ -149,7 +158,7 @@
     box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(255,140,58,0.15);
     display: none;
     flex-direction: column;
-    z-index: 100;
+    z-index: 1000; /* Гарантирует, что меню поверх всего */
   }
   .period-menu.open { display: flex; }
   .period-option {
@@ -163,19 +172,20 @@
   .period-option:hover { background: rgba(255,255,255,0.05); color: var(--text); }
   .period-option.active { background: rgba(255,140,58,0.15); color: var(--orange); }
 
-  /* Список конкретных месяцев/дней */
   .sub-period-select {
     font-family: inherit; font-size: 0.92rem; padding: 10px 16px; border-radius: 999px;
     border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); color: var(--text); cursor: pointer; outline: none;
     display: none;
+    position: relative;
+    z-index: 60;
   }
   .sub-period-select:focus { border-color: rgba(255,150,80,0.5); }
   .sub-period-select.show { display: inline-block; }
 
-  /* --- Модальное окно настроек --- */
+  /* --- Модалка настроек --- */
   .modal-overlay {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 1000;
+    background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 2000;
     display: none; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s;
   }
   .modal-overlay.open { display: flex; opacity: 1; }
@@ -260,7 +270,7 @@
       </div>
     </div>
 
-    <!-- Блок "Новая операция" с шестерёнкой в правом верхнем углу -->
+    <!-- Блок "Новая операция" с шестерёнкой -->
     <div class="card">
       <div class="card-header-row">
         <h2>Новая операция</h2>
@@ -286,7 +296,6 @@
         </div>
         <div style="display:flex; gap:10px; flex-wrap:wrap; align-items: center;">
           
-          <!-- Кастомный селект периода -->
           <div class="period-select-wrapper">
             <button class="period-btn" id="periodMainBtn" onclick="togglePeriodMenu(event)">Всё время</button>
             <div class="period-menu" id="periodMenu">
@@ -297,7 +306,6 @@
             </div>
           </div>
 
-          <!-- Выпадающий список конкретных значений -->
           <select class="sub-period-select" id="subPeriodSelect" onchange="render()"></select>
 
         </div>
@@ -311,7 +319,6 @@
   </div>
 </div>
 
-<!-- Модалка категорий -->
 <div class="modal-overlay" id="settingsModal">
   <div class="modal">
     <div class="modal-header">
@@ -347,9 +354,8 @@
   let transactions = JSON.parse(localStorage.getItem('fin_transactions') || '[]');
   let currentFilter = 'all';
   
-  // Состояние фильтра периода
-  let currentPeriodType = 'all'; // all, year, month, day
-  let currentSubPeriod = ''; // Например, '2024' или '2024-12' или '2024-12-25'
+  let currentPeriodType = 'all'; 
+  let currentSubPeriod = '';
 
   const DEFAULT_INCOME_CATS = ['Зарплата', 'Фриланс', 'Подарок', 'Инвестиции'];
   const DEFAULT_EXPENSE_CATS = ['Еда', 'Транспорт', 'Жильё', 'Развлечения', 'Здоровье', 'Покупки'];
@@ -456,7 +462,6 @@
     document.getElementById('periodMenu').classList.toggle('open');
   }
 
-  // Закрываем меню при клике вне его
   document.addEventListener('click', function(e) {
     const menu = document.getElementById('periodMenu');
     const btn = document.getElementById('periodMainBtn');
@@ -469,15 +474,12 @@
     currentPeriodType = type;
     document.getElementById('periodMenu').classList.remove('open');
     
-    // Меняем текст на кнопке
     const labels = { all: 'Всё время', year: 'Год', month: 'Месяц', day: 'День' };
     document.getElementById('periodMainBtn').textContent = labels[type];
 
-    // Активный класс в меню
     document.querySelectorAll('.period-option').forEach(o => o.classList.remove('active'));
     el.classList.add('active');
 
-    // Настраиваем второй селект
     const subSelect = document.getElementById('subPeriodSelect');
     if (type === 'all') {
       subSelect.classList.remove('show');
@@ -494,7 +496,6 @@
     const subSelect = document.getElementById('subPeriodSelect');
     subSelect.innerHTML = '';
     
-    // Собираем уникальные значения из транзакций
     const values = new Set();
     transactions.forEach(t => {
       const d = new Date(t.date);
@@ -505,7 +506,6 @@
 
     const sorted = Array.from(values).sort().reverse();
     
-    // Формируем options
     sorted.forEach(val => {
       const opt = document.createElement('option');
       opt.value = val;
@@ -526,7 +526,7 @@
     });
 
     if (sorted.length > 0) {
-      subSelect.value = sorted[0]; // Выбираем самый свежий
+      subSelect.value = sorted[0];
       currentSubPeriod = sorted[0];
     } else {
       currentSubPeriod = '';
@@ -570,7 +570,6 @@
 
     save();
     
-    // Если активен фильтр по периоду, обновляем опции
     if (currentPeriodType !== 'all') {
       updateSubPeriodOptions(currentPeriodType);
     }
@@ -599,7 +598,6 @@
 
   // --- ОТРИСОВКА ---
   function render() {
-    // Обновляем текущее значение саб-селекта, если он показан
     if (currentPeriodType !== 'all') {
       const subSelect = document.getElementById('subPeriodSelect');
       if (subSelect.options.length > 0) {
@@ -625,7 +623,6 @@
           matchesPeriod = (key === currentSubPeriod);
         }
       } else if (currentPeriodType !== 'all' && !currentSubPeriod) {
-        // Если тип выбран, но данных нет — показываем пусто
         matchesPeriod = false; 
       }
 
