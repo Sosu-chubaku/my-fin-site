@@ -29,7 +29,6 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Декоративный фон */
   body::before {
     content: '';
     position: fixed;
@@ -92,7 +91,6 @@
       0 0 15px rgba(255,140,58,0.22),
       0 0 30px rgba(255,140,58,0.08),
       inset 0 0 20px rgba(255,140,58,0.05);
-    /* Анимация появления карточек при загрузке */
     opacity: 0;
     transform: translateY(24px);
     animation: fadeInUp 0.8s ease forwards;
@@ -229,11 +227,19 @@
   }
   .btn-expense:active { box-shadow: 0 0 12px rgba(252,165,165,0.4); }
 
-  /* ==================== ФИЛЬТРЫ ==================== */
+  /* ==================== ФИЛЬТРЫ И НАСТРОЙКИ ==================== */
+  .filters-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
   .filters {
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
+    align-items: center;
   }
   .filter-btn {
     font-family: inherit;
@@ -257,6 +263,158 @@
     color: var(--orange);
     box-shadow: 0 0 18px rgba(255,140,58,0.2);
   }
+
+  .month-select {
+    font-family: inherit;
+    font-size: 0.92rem;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.02);
+    color: var(--text);
+    cursor: pointer;
+    outline: none;
+  }
+  .month-select:focus { border-color: rgba(255,150,80,0.5); }
+
+  .settings-btn {
+    font-family: inherit;
+    font-size: 0.92rem;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,150,80,0.3);
+    background: transparent;
+    color: var(--orange);
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .settings-btn:hover {
+    background: rgba(255,140,58,0.1);
+  }
+
+  /* ==================== МОДАЛЬНОЕ ОКНО ==================== */
+  .modal-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(5px);
+    z-index: 1000;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.open {
+    display: flex;
+    opacity: 1;
+  }
+  .modal {
+    background: #15151c;
+    border: 1px solid var(--orange-glow);
+    border-radius: 24px;
+    width: 90%;
+    max-width: 500px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 40px rgba(255,140,58,0.2);
+    transform: scale(0.95);
+    transition: transform 0.3s;
+  }
+  .modal-overlay.open .modal {
+    transform: scale(1);
+  }
+  .modal-header {
+    padding: 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-header h3 { font-size: 1.2rem; font-weight: 600; color: var(--orange); }
+  .close-modal {
+    background: none; border: none; color: var(--text-dim); font-size: 1.8rem; cursor: pointer;
+  }
+  .close-modal:hover { color: var(--text); }
+  
+  .modal-body {
+    padding: 24px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .category-group h4 {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .category-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .category-tag {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.05);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+  .delete-cat {
+    background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.1rem;
+    opacity: 0.7;
+  }
+  .delete-cat:hover { opacity: 1; }
+
+  .add-cat-form {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .add-cat-form input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--text);
+    outline: none;
+  }
+  .add-cat-form input:focus { border-color: var(--orange); }
+  .add-cat-btn {
+    background: rgba(255,140,58,0.2);
+    color: var(--orange);
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .add-cat-btn:hover { background: rgba(255,140,58,0.3); }
+
+  .modal-footer {
+    padding: 20px 24px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    text-align: right;
+  }
+  .save-btn {
+    background: var(--orange);
+    color: #000;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .save-btn:active { transform: scale(0.95); }
 
   /* ==================== ТРАНЗАКЦИИ ==================== */
   .transaction {
@@ -327,6 +485,10 @@
     .form-grid { grid-template-columns: 1fr; }
     .card { padding: 24px; border-radius: 22px; }
     .balance-item .value { font-size: 1.4rem; }
+    
+    .filters-container { flex-direction: column; align-items: stretch; }
+    .month-select { width: 100%; }
+    .settings-btn { text-align: center; }
   }
 </style>
 </head>
@@ -361,22 +523,7 @@
       <div class="form-grid">
         <input type="number" id="amount" placeholder="Сумма" min="0" step="1" inputmode="numeric">
         <select id="category">
-          <optgroup label="Доходы">
-            <option value="Зарплата">Зарплата</option>
-            <option value="Фриланс">Фриланс</option>
-            <option value="Подарок">Подарок</option>
-            <option value="Инвестиции">Инвестиции</option>
-            <option value="Другое (доход)">Другое</option>
-          </optgroup>
-          <optgroup label="Расходы">
-            <option value="Еда">Еда</option>
-            <option value="Транспорт">Транспорт</option>
-            <option value="Жильё">Жильё</option>
-            <option value="Развлечения">Развлечения</option>
-            <option value="Здоровье">Здоровье</option>
-            <option value="Покупки">Покупки</option>
-            <option value="Другое (расход)">Другое</option>
-          </optgroup>
+          <!-- Заполняется через JS -->
         </select>
         <input type="text" id="note" placeholder="Комментарий (необязательно)" class="full">
         <div class="btn-group full">
@@ -387,10 +534,18 @@
     </div>
 
     <div class="card">
-      <div class="filters">
-        <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">Все</button>
-        <button class="filter-btn" data-filter="income" onclick="setFilter('income', this)">Доходы</button>
-        <button class="filter-btn" data-filter="expense" onclick="setFilter('expense', this)">Расходы</button>
+      <div class="filters-container">
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">Все</button>
+          <button class="filter-btn" data-filter="income" onclick="setFilter('income', this)">Доходы</button>
+          <button class="filter-btn" data-filter="expense" onclick="setFilter('expense', this)">Расходы</button>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <select class="month-select" id="monthFilter" onchange="render()">
+            <!-- Заполняется через JS -->
+          </select>
+          <button class="settings-btn" onclick="openSettings()">⚙️ Категории</button>
+        </div>
       </div>
     </div>
 
@@ -401,16 +556,65 @@
   </div>
 </div>
 
+<!-- ==================== МОДАЛЬНОЕ ОКНО НАСТРОЕК ==================== -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Настройка категорий</h3>
+      <button class="close-modal" onclick="closeSettings()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="category-group">
+        <h4>Доходы</h4>
+        <div class="category-list" id="incomeCategoryList">
+          <!-- Заполняется через JS -->
+        </div>
+        <div class="add-cat-form">
+          <input type="text" id="newIncomeCat" placeholder="Новая категория дохода...">
+          <button class="add-cat-btn" onclick="addCategory('income')">Добавить</button>
+        </div>
+      </div>
+      
+      <div class="category-group">
+        <h4>Расходы</h4>
+        <div class="category-list" id="expenseCategoryList">
+          <!-- Заполняется через JS -->
+        </div>
+        <div class="add-cat-form">
+          <input type="text" id="newExpenseCat" placeholder="Новая категория расхода...">
+          <button class="add-cat-btn" onclick="addCategory('expense')">Добавить</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="save-btn" onclick="closeSettings()">Готово</button>
+    </div>
+  </div>
+</div>
+
 <script>
-  /* ================== ЛОГИКА САЙТА ================== */
-  const INCOME_CATEGORIES = ['Зарплата', 'Фриланс', 'Подарок', 'Инвестиции', 'Другое (доход)'];
+  /* ================== ДАННЫЕ ================== */
   let transactions = JSON.parse(localStorage.getItem('fin_transactions') || '[]');
   let currentFilter = 'all';
+  
+  // Базовые категории по умолчанию
+  const DEFAULT_INCOME_CATS = ['Зарплата', 'Фриланс', 'Подарок', 'Инвестиции'];
+  const DEFAULT_EXPENSE_CATS = ['Еда', 'Транспорт', 'Жильё', 'Развлечения', 'Здоровье', 'Покупки'];
 
+  // Загружаем сохраненные категории или берем дефолтные
+  let incomeCategories = JSON.parse(localStorage.getItem('fin_income_cats')) || [...DEFAULT_INCOME_CATS];
+  let expenseCategories = JSON.parse(localStorage.getItem('fin_expense_cats')) || [...DEFAULT_EXPENSE_CATS];
+
+  /* ================== СОХРАНЕНИЕ ================== */
   function save() {
     localStorage.setItem('fin_transactions', JSON.stringify(transactions));
   }
+  function saveCategories() {
+    localStorage.setItem('fin_income_cats', JSON.stringify(incomeCategories));
+    localStorage.setItem('fin_expense_cats', JSON.stringify(expenseCategories));
+  }
 
+  /* ================== ФОРМАТИРОВАНИЕ ================== */
   function formatMoney(n) {
     return n.toLocaleString('ru-RU', { maximumFractionDigits: 0 }) + ' ₽';
   }
@@ -425,7 +629,131 @@
     return div.innerHTML;
   }
 
-  window.addTransaction = function(type) {
+  /* ================== ОБНОВЛЕНИЕ СЕЛЕКТОВ ================== */
+  function updateCategorySelect() {
+    const select = document.getElementById('category');
+    select.innerHTML = '';
+    
+    const optgroupIncome = document.createElement('optgroup');
+    optgroupIncome.label = 'Доходы';
+    incomeCategories.forEach(cat => {
+      const opt = document.createElement('option');
+      opt.value = `income:${cat}`;
+      opt.textContent = cat;
+      optgroupIncome.appendChild(opt);
+    });
+    if (incomeCategories.length > 0) select.appendChild(optgroupIncome);
+
+    const optgroupExpense = document.createElement('optgroup');
+    optgroupExpense.label = 'Расходы';
+    expenseCategories.forEach(cat => {
+      const opt = document.createElement('option');
+      opt.value = `expense:${cat}`;
+      opt.textContent = cat;
+      optgroupExpense.appendChild(opt);
+    });
+    if (expenseCategories.length > 0) select.appendChild(optgroupExpense);
+  }
+
+  /* ================== МОДАЛЬНОЕ ОКНО КАТЕГОРИЙ ================== */
+  function openSettings() {
+    renderSettingsLists();
+    document.getElementById('settingsModal').classList.add('open');
+  }
+  function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('open');
+    updateCategorySelect();
+    saveCategories();
+  }
+  
+  function renderSettingsLists() {
+    const incList = document.getElementById('incomeCategoryList');
+    incList.innerHTML = incomeCategories.length === 0 ? '<span style="color:#666;font-size:0.9rem">Нет категорий</span>' : '';
+    incomeCategories.forEach((cat, index) => {
+      const tag = document.createElement('div');
+      tag.className = 'category-tag';
+      tag.innerHTML = `
+        <span>${escapeHtml(cat)}</span>
+        <button class="delete-cat" onclick="removeCategory('income', ${index})">×</button>
+      `;
+      incList.appendChild(tag);
+    });
+
+    const expList = document.getElementById('expenseCategoryList');
+    expList.innerHTML = expenseCategories.length === 0 ? '<span style="color:#666;font-size:0.9rem">Нет категорий</span>' : '';
+    expenseCategories.forEach((cat, index) => {
+      const tag = document.createElement('div');
+      tag.className = 'category-tag';
+      tag.innerHTML = `
+        <span>${escapeHtml(cat)}</span>
+        <button class="delete-cat" onclick="removeCategory('expense', ${index})">×</button>
+      `;
+      expList.appendChild(tag);
+    });
+  }
+
+  function addCategory(type) {
+    const inputId = type === 'income' ? 'newIncomeCat' : 'newExpenseCat';
+    const input = document.getElementById(inputId);
+    const val = input.value.trim();
+    if (!val) return;
+
+    const list = type === 'income' ? incomeCategories : expenseCategories;
+    if (list.includes(val)) {
+      alert('Такая категория уже есть!');
+      return;
+    }
+    
+    list.push(val);
+    input.value = '';
+    saveCategories();
+    renderSettingsLists();
+    updateCategorySelect();
+  }
+
+  function removeCategory(type, index) {
+    const list = type === 'income' ? incomeCategories : expenseCategories;
+    list.splice(index, 1);
+    saveCategories();
+    renderSettingsLists();
+    updateCategorySelect();
+  }
+
+  /* ================== ФИЛЬТР ПО МЕСЯЦАМ ================== */
+  function updateMonthFilter() {
+    const select = document.getElementById('monthFilter');
+    const currentVal = select.value;
+    
+    // Собираем уникальные месяцы из транзакций
+    const months = new Set();
+    transactions.forEach(t => {
+      const d = new Date(t.date);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      months.add(key);
+    });
+
+    // Сортируем по убыванию (новые сверху)
+    const sortedMonths = Array.from(months).sort().reverse();
+    
+    let options = '<option value="all">Всё время</option>';
+    sortedMonths.forEach(m => {
+      const [year, month] = m.split('-');
+      const date = new Date(year, month - 1);
+      const label = date.toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+      options += `<option value="${m}">${label}</option>`;
+    });
+
+    select.innerHTML = options;
+    // Восстанавливаем выбор, если он был
+    if (currentVal && (currentVal === 'all' || sortedMonths.includes(currentVal))) {
+      select.value = currentVal;
+    } else {
+      select.value = 'all';
+    }
+  }
+
+  /* ================== ЛОГИКА ТРАНЗАКЦИЙ ================== */
+  function addTransaction(type) {
     const amountInput = document.getElementById('amount');
     const categoryInput = document.getElementById('category');
     const noteInput = document.getElementById('note');
@@ -438,19 +766,36 @@
       return;
     }
 
-    let category = categoryInput.value;
-    const isIncomeCat = INCOME_CATEGORIES.includes(category);
-    if (type === 'income' && !isIncomeCat) category = 'Другое (доход)';
-    if (type === 'expense' && isIncomeCat) category = 'Другое (расход)';
+    // Берем выбранную категорию и отделяем тип
+    const rawCat = categoryInput.value;
+    if (!rawCat) {
+      alert('Сначала добавьте категорию в настройках (⚙️)');
+      return;
+    }
+    const [catType, ...catNameParts] = rawCat.split(':');
+    const categoryName = catNameParts.join(':');
+
+    // Проверка на соответствие типа (если пользователь выбрал категорию из другого типа)
+    if (type === 'income' && catType !== 'income') {
+      alert('Для дохода выберите категорию из списка доходов (или добавьте новую в настройках).');
+      return;
+    }
+    if (type === 'expense' && catType !== 'expense') {
+      alert('Для расхода выберите категорию из списка расходов (или добавьте новую в настройках).');
+      return;
+    }
 
     transactions.unshift({
       id: Date.now() + Math.random(),
-      type, amount, category,
+      type,
+      amount,
+      category: categoryName,
       note: noteInput.value.trim(),
       date: new Date().toISOString()
     });
 
     save();
+    updateMonthFilter(); // Обновляем список месяцев
     render();
 
     amountInput.value = '';
@@ -458,32 +803,51 @@
     amountInput.focus();
   }
 
-  window.deleteTransaction = function(id) {
+  function deleteTransaction(id) {
     transactions = transactions.filter(t => t.id !== id);
     save();
+    updateMonthFilter();
     render();
   }
-  
-  window.setFilter = function(filter, btn) {
+
+  function setFilter(filter, btn) {
     currentFilter = filter;
     document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     render();
   }
 
+  /* ================== ОТРИСОВКА ================== */
   function render() {
+    const monthFilter = document.getElementById('monthFilter').value;
+    
+    // Фильтрация транзакций
+    let filtered = transactions.filter(t => {
+      const matchesType = currentFilter === 'all' || t.type === currentFilter;
+      
+      let matchesMonth = true;
+      if (monthFilter !== 'all') {
+        const d = new Date(t.date);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        matchesMonth = (key === monthFilter);
+      }
+      
+      return matchesType && matchesMonth;
+    });
+
+    // Подсчет итогов для отфильтрованных транзакций
     let income = 0, expense = 0;
-    transactions.forEach(t => {
+    filtered.forEach(t => {
       if (t.type === 'income') income += t.amount;
       else expense += t.amount;
     });
+
     document.getElementById('totalIncome').textContent = formatMoney(income);
     document.getElementById('totalExpense').textContent = formatMoney(expense);
     document.getElementById('balance').textContent = formatMoney(income - expense);
 
     const list = document.getElementById('transactionsList');
-    const filtered = transactions.filter(t => currentFilter === 'all' || t.type === currentFilter);
-
+    
     if (filtered.length === 0) {
       list.innerHTML = `
         <div class="empty-state">
@@ -517,12 +881,6 @@
     }).join('');
   }
 
+  /* ================== СТАРТ ================== */
   document.getElementById('amount').addEventListener('keypress', e => {
     if (e.key === 'Enter') addTransaction('expense');
-  });
-
-  // Первичный рендер
-  render();
-</script>
-</body>
-</html>
