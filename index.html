@@ -479,8 +479,7 @@
   
   let limits = JSON.parse(localStorage.getItem('fin_limits') || '{}'); 
   let goals = JSON.parse(localStorage.getItem('fin_goals') || '[]'); 
-  let safeBalance = parseInt(localStorage.getItem('fin_safe_balance') || '0');
-  let pillowBalance = parseInt(localStorage.getItem('fin_pillow_balance') || '0');
+  // Копилки теперь считаются из истории (тип 'transfer')
 
   const DEFAULT_INCOME_CATS = ['Зарплата', 'Фриланс', 'Подарок', 'Инвестиции'];
   const DEFAULT_EXPENSE_CATS = ['Еда', 'Транспорт', 'Жильё', 'Развлечения', 'Здоровье', 'Покупки'];
@@ -494,9 +493,66 @@
   }
   function saveLimits() { localStorage.setItem('fin_limits', JSON.stringify(limits)); }
   function saveGoals() { localStorage.setItem('fin_goals', JSON.stringify(goals)); }
-  function saveSpecial() {
-    localStorage.setItem('fin_safe_balance', safeBalance);
-    localStorage.setItem('fin_pillow_balance', pillowBalance);
+    function saveSpecial() { /* копилки считаются из истории */ }
+
+  // Списание/пополнение копилки через историю.
+  // target: 'safe' | 'pillow' | 'goal:<id>'
+  // direction: 'in' (перевести в копилку) | 'out' (потратить из копилки)
+  function addTransfer(target, direction, amount, note) {
+    transactions.unshift({
+      id: Date.now() + Math.random(),
+      type: 'transfer',
+      target: target,
+      direction: direction,
+      amount: amount,
+      category: transferCategoryName(target),
+      note: note || '',
+      date: new Date().toISOString()
+    });
+    save();
+  }
+
+  function transferCategoryName(target) {
+    if (target === 'safe') return 'Сейф';
+    if (target === 'pillow') return 'Подушка';
+    if (target.indexOf('goal:') === 0) {
+      const g = goals.find(x => x.id === target.slice(5));
+      return 'Цель: ' + (g ? g.name : '—');
+    }
+    return 'Копилка';
+  }
+
+  // Баланс конкретной копилки из истории
+  function getPocketBalance(target) {
+    let sum = 0;
+    transactions.forEach(t => {
+      if (t.type !== 'transfer' || t.target !== target) return;
+      sum += (t.direction === 'in' ? t.amount : -t.amount);
+    });
+    return sum;
+  }
+
+  function getSafeBalance() { return getPocketBalance('safe'); }
+  function getPillowBalance() { return getPocketBalance('pillow'); }
+  function getGoalBalance(id) { return getPocketBalance('goal:' + id); }
+  function getTotalPockets() {
+    let sum = getSafeBalance() + getPillowBalance();
+    goals.forEach(g => sum += getGoalBalance(g.id));
+    return sum;
+  }
+
+  // Свободные деньги = доходы − расходы − переводы в копилки + переводы из копилок
+  function getCurrentBalance() {
+    let inc = 0, exp = 0, tIn = 0, tOut = 0;
+    transactions.forEach(t => {
+      if (t.type === 'income') inc += t.amount;
+      else if (t.type === 'expense') exp += t.amount;
+      else if (t.type === 'transfer') {
+        if (t.direction === 'in') tIn += t.amount;
+        else tOut += t.amount;
+      }
+    });
+    return inc - exp - tIn + tOut;
   }
 
   function formatMoney(n) { return n.toLocaleString('ru-RU', { maximumFractionDigits: 0 }) + ' ₽'; }
@@ -859,12 +915,6 @@
     }
   }
 
-  function getCurrentBalance() {
-    let inc = 0, exp = 0;
-    transactions.forEach(t => { if (t.type === 'income') inc += t.amount; else exp += t.amount; });
-    return inc - exp;
-  }
-
   function setFilter(filter, btn) {
     currentFilter = filter;
     document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -876,8 +926,9 @@
       const sub = document.getElementById('subPeriodSelect');
       if (sub.options.length > 0) currentSubPeriod = sub.value; else currentSubPeriod = '';
     }
-    let filtered = transactions.filter(t => {
+        let filtered = transactions.filter(t => {
       const mt = currentFilter === 'all' || t.type === currentFilter;
+      if (currentFilter === 'expense' && t.type === 'transfer') return false;
       let mp = true;
       if (currentPeriodType !== 'all' && currentSubPeriod) {
         const d = new Date(t.date);
@@ -888,25 +939,36 @@
       return mt && mp;
     });
 
-    let inc = 0, exp = 0;
-    filtered.forEach(t => { if (t.type === 'income') inc += t.amount; else exp += t.amount; });
+        let inc = 0, exp = 0;
+    filtered.forEach(t => { if (t.type === 'income') inc += t.amount; else if (t.type === 'expense') exp += t.amount; });
     document.getElementById('totalIncome').textContent = formatMoney(inc);
     document.getElementById('totalExpense').textContent = formatMoney(exp);
-    document.getElementById('balance').textContent = formatMoney(inc - exp);
+    document.getElementById('balance').textContent = formatMoney(getCurrentBalance());
 
     const list = document.getElementById('transactionsList');
     if (filtered.length === 0) { list.innerHTML = '<div style="text-align:center; padding:30px; color:#666;">Здесь пока пусто</div>'; return; }
     
-    list.innerHTML = filtered.map(t => {
+        list.innerHTML = filtered.map(t => {
       const isInc = t.type === 'income';
-      const icon = isInc ? '↗' : '↘';
-      const ac = isInc ? 'amount-income' : 'amount-expense';
-      const sign = isInc ? '+' : '−';
+      const isTransfer = t.type === 'transfer';
+      const isTransferIn = isTransfer && t.direction === 'in';
+      let icon, ac, sign, color;
+      if (isTransfer) {
+        icon = isTransferIn ? '🔒' : '💸';
+        ac = isTransferIn ? 'amount-income' : 'amount-expense';
+        color = isTransferIn ? 'var(--income)' : 'var(--expense)';
+        sign = isTransferIn ? '+' : '−';
+      } else if (isInc) {
+        icon = '↗'; ac = 'amount-income'; color = 'var(--income)'; sign = '+';
+      } else {
+        icon = '↘'; ac = 'amount-expense'; color = 'var(--expense)'; sign = '−';
+      }
       const note = t.note ? ' · ' + escapeHtml(t.note) : '';
+      const clickAction = isTransfer ? '' : `onclick="editTransaction(${t.id})"`;
       return `
-        <div class="transaction" onclick="editTransaction(${t.id})">
+        <div class="transaction" ${clickAction}>
           <div class="transaction-info">
-            <div class="transaction-icon" style="color:${isInc?'var(--income)':'var(--expense)'}">${icon}</div>
+            <div class="transaction-icon" style="color:${color}">${icon}</div>
             <div><div class="transaction-category">${escapeHtml(t.category)}${note}</div><div class="transaction-date">${formatDate(t.date)}</div></div>
           </div>
           <div style="display:flex; align-items:center;">
