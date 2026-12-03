@@ -262,9 +262,18 @@
   .goal-amounts { font-size: 0.8rem; color: var(--text-dim); }
   
   .special-plates { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
-  .plate { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 16px; text-align: center; cursor: pointer; border: 1px solid transparent; transition: all 0.3s; }
+  .plate { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 16px; text-align: center; border: 1px solid transparent; transition: all 0.3s; }
   .plate:hover { border-color: var(--orange); transform: translateY(-3px); }
   .plate-icon { font-size: 2rem; margin-bottom: 10px; }
+    .plate-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .plate-btn {
+    flex: 1; font-family: inherit; font-size: 0.82rem; padding: 8px 6px; border-radius: 10px;
+    border: 1px solid rgba(255,150,80,0.3); background: transparent; color: var(--orange);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .plate-btn:hover { background: rgba(255,140,58,0.1); }
+  .plate-btn:active { transform: scale(0.95); }
+  .plate-btn-in { background: rgba(255,140,58,0.12); font-weight: 600; }
   .plate-title { font-weight: 600; font-size: 1rem; }
   .plate-amount { color: var(--orange); font-weight: 700; margin-top: 5px; }
 
@@ -415,16 +424,24 @@
       </div>
       
       <div class="progress-content" id="progressGoals">
-        <div class="special-plates">
-          <div class="plate" onclick="addToSpecial('safe')">
+                <div class="special-plates">
+          <div class="plate">
             <div class="plate-icon">🔒</div>
             <div class="plate-title">Сейф</div>
             <div class="plate-amount" id="safeAmount">0 ₽</div>
+            <div class="plate-actions">
+              <button class="plate-btn plate-btn-in" onclick="transferIn('safe')">Перевести</button>
+              <button class="plate-btn" onclick="spendFrom('safe')">Потратить</button>
+            </div>
           </div>
-          <div class="plate" onclick="addToSpecial('pillow')">
+          <div class="plate">
             <div class="plate-icon">🛏️</div>
             <div class="plate-title">Подушка</div>
             <div class="plate-amount" id="pillowAmount">0 ₽</div>
+            <div class="plate-actions">
+              <button class="plate-btn plate-btn-in" onclick="transferIn('pillow')">Перевести</button>
+              <button class="plate-btn" onclick="spendFrom('pillow')">Потратить</button>
+            </div>
           </div>
         </div>
         
@@ -801,18 +818,19 @@
       `;
     });
 
-    document.getElementById('safeAmount').textContent = formatMoney(safeBalance);
-    document.getElementById('pillowAmount').textContent = formatMoney(pillowBalance);
+    document.getElementById('safeAmount').textContent = formatMoney(getSafeBalance());
+    document.getElementById('pillowAmount').textContent = formatMoney(getPillowBalance());
 
     const goalsDiv = document.getElementById('goalsList');
     goalsDiv.innerHTML = '';
-    goals.forEach(g => {
-      const percent = Math.min((g.current / g.target) * 100, 100);
+      goals.forEach(g => {
+        const gCurrent = getGoalBalance(g.id);
+        const percent = Math.min((gCurrent / g.target) * 100, 100);
       goalsDiv.innerHTML += `
         <div class="goal-item">
           <div class="goal-info">
             <div class="goal-name">${escapeHtml(g.name)}</div>
-            <div class="goal-amounts">${formatMoney(g.current)} из ${formatMoney(g.target)}</div>
+            <div class="goal-amounts">${formatMoney(gCurrent)} из ${formatMoney(g.target)}</div>
             <div class="progress-bar-bg" style="margin-top:5px; width: 200px;"><div class="progress-bar-fill" style="width: ${percent}%"></div></div>
           </div>
           <div style="display:flex; gap:5px;">
@@ -875,27 +893,26 @@
     saveGoals(); renderLimitsAndGoals();
   }
 
-  async function addToSpecial(type) {
-    const label = type === 'safe' ? 'в Сейф' : 'в Подушку';
+  // Прямое списание ИЗ копилки (не влияет на лимиты)
+  async function spendFrom(target) {
+    const label = target === 'safe' ? 'из Сейфа' : 'из Подушки';
     const amount = await askConfirm({
-      title: 'Перевод ' + label,
-      text: 'Сколько перевести ' + label + '?',
-      okText: 'Перевести',
+      title: 'Потратить ' + label,
+      text: 'Сколько потратить ' + label + '?',
+      okText: 'Потратить',
       needsInput: true,
       inputPlaceholder: 'Сумма',
       inputValue: '1000'
     });
     if (!amount) return;
-    if (amount > getCurrentBalance()) {
-      await askConfirm({ title: 'Недостаточно средств', text: 'На свободном балансе не хватает денег для этого перевода.', okText: 'Понятно' });
+    const pocket = target === 'safe' ? getSafeBalance() : getPillowBalance();
+    if (amount > pocket) {
+      await askConfirm({ title: 'Недостаточно средств', text: 'В копилке только ' + formatMoney(pocket) + '.', okText: 'Понятно' });
       return;
     }
-    if (type === 'safe') safeBalance += amount;
-    else pillowBalance += amount;
-    saveSpecial();
-    transactions.unshift({ id: Date.now() + Math.random(), type: 'expense', amount, category: type === 'safe' ? 'Перевод в Сейф' : 'Перевод в Подушку', note: '', date: new Date().toISOString() });
-    save(); render(); renderLimitsAndGoals();
-    await askConfirm({ title: 'Готово', text: 'Переведено ' + formatMoney(amount) + ' ' + label + '.', okText: 'Закрыть' });
+    addTransfer(target, 'out', amount, '');
+    render(); renderLimitsAndGoals();
+    await askConfirm({ title: 'Готово', text: 'Списано ' + formatMoney(amount) + ' ' + label + '.', okText: 'Закрыть' });
   }
 
   function triggerConfetti() {
