@@ -265,9 +265,9 @@
   .plate { background: rgba(255,255,255,0.05); padding: 20px; border-radius: 16px; text-align: center; border: 1px solid transparent; transition: all 0.3s; }
   .plate:hover { border-color: var(--orange); transform: translateY(-3px); }
   .plate-icon { font-size: 2rem; margin-bottom: 10px; }
-    .plate-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .plate-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .plate-btn {
-    flex: 1; font-family: inherit; font-size: 0.82rem; padding: 8px 6px; border-radius: 10px;
+    flex: 1 1 70px; font-family: inherit; font-size: 0.8rem; padding: 8px 6px; border-radius: 10px; white-space: nowrap;
     border: 1px solid rgba(255,150,80,0.3); background: transparent; color: var(--orange);
     cursor: pointer; transition: all 0.2s;
   }
@@ -289,6 +289,7 @@
     .card { padding: 24px; }
     .theme-toggle svg { width: 30px; height: 30px; }
     .progress-btn { font-size: 0.8rem; padding: 6px 12px; }
+    .special-plates { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -432,6 +433,7 @@
             <div class="plate-actions">
               <button class="plate-btn plate-btn-in" onclick="transferIn('safe')">Перевести</button>
               <button class="plate-btn" onclick="spendFrom('safe')">Потратить</button>
+              <button class="plate-btn" onclick="refundTo('safe')">Вернуть</button>
             </div>
           </div>
           <div class="plate">
@@ -441,6 +443,7 @@
             <div class="plate-actions">
               <button class="plate-btn plate-btn-in" onclick="transferIn('pillow')">Перевести</button>
               <button class="plate-btn" onclick="spendFrom('pillow')">Потратить</button>
+              <button class="plate-btn" onclick="refundTo('pillow')">Вернуть</button>
             </div>
           </div>
         </div>
@@ -515,7 +518,7 @@
 
   // Списание/пополнение копилки через историю.
   // target: 'safe' | 'pillow' | 'goal:<id>'
-  // direction: 'in' (перевести в копилку) | 'out' (потратить из копилки)
+  // direction: 'in' (перевести в копилку) | 'spend' (потратить из копилки) | 'out' (вернуть из копилки на баланс)
   function addTransfer(target, direction, amount, note) {
     transactions.unshift({
       id: Date.now() + Math.random(),
@@ -523,21 +526,25 @@
       target: target,
       direction: direction,
       amount: amount,
-      category: transferCategoryName(target),
+      category: transferCategoryName(target, direction),
       note: note || '',
       date: new Date().toISOString()
     });
     save();
   }
 
-  function transferCategoryName(target) {
-    if (target === 'safe') return 'Сейф';
-    if (target === 'pillow') return 'Подушка';
-    if (target.indexOf('goal:') === 0) {
+  function transferCategoryName(target, direction) {
+    let name, from;
+    if (target === 'safe') { name = 'Сейф'; from = 'из Сейфа'; }
+    else if (target === 'pillow') { name = 'Подушка'; from = 'из Подушки'; }
+    else if (target.indexOf('goal:') === 0) {
       const g = goals.find(x => x.id === target.slice(5));
-      return 'Цель: ' + (g ? g.name : '—');
-    }
-    return 'Копилка';
+      name = 'Цель: ' + (g ? g.name : '—');
+      from = 'из цели';
+    } else { name = 'Копилка'; from = 'из копилки'; }
+    if (direction === 'spend') return 'Расход ' + from;
+    if (direction === 'out') return 'Возврат ' + from;
+    return name;
   }
 
   // Баланс конкретной копилки из истории
@@ -559,7 +566,8 @@
     return sum;
   }
 
-  // Свободные деньги = доходы − расходы − переводы в копилки + переводы из копилок
+  // Свободные деньги = доходы − расходы − переводы в копилки + возвраты из копилок
+  // (трата из копилки — 'spend' — свободный баланс не меняет)
   function getCurrentBalance() {
     let inc = 0, exp = 0, tIn = 0, tOut = 0;
     transactions.forEach(t => {
@@ -567,7 +575,8 @@
       else if (t.type === 'expense') exp += t.amount;
       else if (t.type === 'transfer') {
         if (t.direction === 'in') tIn += t.amount;
-        else tOut += t.amount;
+        else if (t.direction === 'out') tOut += t.amount;
+        // direction 'spend' (трата из копилки) свободный баланс не трогает
       }
     });
     return inc - exp - tIn + tOut;
@@ -932,9 +941,31 @@
       await askConfirm({ title: 'Недостаточно средств', text: 'В копилке только ' + formatMoney(pocket) + '.', okText: 'Понятно' });
       return;
     }
-    addTransfer(target, 'out', amount, '');
+    addTransfer(target, 'spend', amount, '');
     render(); renderLimitsAndGoals();
     await askConfirm({ title: 'Готово', text: 'Списано ' + formatMoney(amount) + ' ' + label + '.', okText: 'Закрыть' });
+  }
+
+  // Возврат денег ИЗ копилки НА свободный баланс
+  async function refundTo(target) {
+    const label = target === 'safe' ? 'из Сейфа' : 'из Подушки';
+    const amount = await askConfirm({
+      title: 'Вернуть ' + label,
+      text: 'Сколько вернуть ' + label + ' на баланс?',
+      okText: 'Вернуть',
+      needsInput: true,
+      inputPlaceholder: 'Сумма',
+      inputValue: '1000'
+    });
+    if (!amount) return;
+    const pocket = target === 'safe' ? getSafeBalance() : getPillowBalance();
+    if (amount > pocket) {
+      await askConfirm({ title: 'Недостаточно средств', text: 'В копилке только ' + formatMoney(pocket) + '.', okText: 'Понятно' });
+      return;
+    }
+    addTransfer(target, 'out', amount, '');
+    render(); renderLimitsAndGoals();
+    await askConfirm({ title: 'Готово', text: 'Возвращено ' + formatMoney(amount) + ' ' + label + ' на баланс.', okText: 'Закрыть' });
   }
 
   function triggerConfetti() {
@@ -990,13 +1021,13 @@
         list.innerHTML = filtered.map(t => {
       const isInc = t.type === 'income';
       const isTransfer = t.type === 'transfer';
-      const isTransferIn = isTransfer && t.direction === 'in';
+      const isTransferPlus = isTransfer && t.direction !== 'spend';
       let icon, ac, sign, color;
       if (isTransfer) {
-        icon = isTransferIn ? '🔒' : '💸';
-        ac = isTransferIn ? 'amount-income' : 'amount-expense';
-        color = isTransferIn ? 'var(--income)' : 'var(--expense)';
-        sign = isTransferIn ? '+' : '−';
+        icon = t.direction === 'in' ? '🔒' : (t.direction === 'out' ? '↩️' : '💸');
+        ac = isTransferPlus ? 'amount-income' : 'amount-expense';
+        color = isTransferPlus ? 'var(--income)' : 'var(--expense)';
+        sign = isTransferPlus ? '+' : '−';
       } else if (isInc) {
         icon = '↗'; ac = 'amount-income'; color = 'var(--income)'; sign = '+';
       } else {
