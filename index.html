@@ -252,6 +252,15 @@
 
   .limit-item { background: rgba(255,255,255,0.03); padding: 15px; border-radius: 12px; }
   .limit-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; }
+  .limit-left { font-size: 0.8rem; margin-top: 6px; }
+  .pick-btn {
+    flex: 1; min-width: 100px; padding: 10px 30px 10px 14px; border-radius: 8px;
+    border: 1px solid var(--input-border); background-color: var(--input-bg); color: var(--text);
+    font-family: inherit; font-size: 0.95rem; cursor: pointer; text-align: left;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8c3a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat; background-position: right 12px center; background-size: 14px;
+  }
+  .pick-btn:active { transform: scale(0.98); }
   .progress-bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
   .progress-bar-fill { height: 100%; background: var(--income); border-radius: 4px; transition: width 0.3s; }
   .progress-bar-fill.danger { background: var(--expense); }
@@ -371,6 +380,7 @@
   <div class="period-option-global" onclick="selectPeriodType('day', this)">День</div>
 </div>
 <div class="category-menu-global" id="categoryMenu"></div>
+<div class="category-menu-global" id="pickMenu"></div>
 
 <!-- Модалка настроек -->
 <div class="modal-overlay" id="settingsModal">
@@ -418,7 +428,9 @@
       <div class="progress-content active" id="progressLimits">
         <div id="limitsList"></div>
         <div class="add-limit-form">
-          <select id="limitCatSelect" style="background:var(--input-bg); border:1px solid var(--input-border); color:var(--text); border-radius:8px; padding:10px;"></select>
+          <div class="pick-btn" id="limitCatBtn" onclick="toggleLimitCatMenu(event)">
+            <span id="limitCatBtnText">Категория</span>
+          </div>
           <input type="number" id="limitAmount" placeholder="Сумма лимита">
           <button onclick="addLimit()">Добавить</button>
         </div>
@@ -497,6 +509,7 @@
   let currentPeriodType = 'all';
   let currentSubPeriod = '';
   let selectedCategoryRaw = '';
+  let selectedLimitCat = '';
   
   let limits = JSON.parse(localStorage.getItem('fin_limits') || '{}'); 
   let goals = JSON.parse(localStorage.getItem('fin_goals') || '[]'); 
@@ -663,6 +676,8 @@
     if (pm.classList.contains('open') && !pm.contains(e.target) && e.target !== pb) pm.classList.remove('open');
     const cm = document.getElementById('categoryMenu'), cb = document.getElementById('categoryBtn');
     if (cm.classList.contains('open') && !cm.contains(e.target) && !cb.contains(e.target)) cm.classList.remove('open');
+    const pkm = document.getElementById('pickMenu'), pkb = document.getElementById('limitCatBtn');
+    if (pkm.classList.contains('open') && !pkm.contains(e.target) && !pkb.contains(e.target)) pkm.classList.remove('open');
   });
 
   function selectPeriodType(type, el) {
@@ -816,8 +831,9 @@
     limitsDiv.innerHTML = '';
     const now = new Date();
     
-    const limitCatSelect = document.getElementById('limitCatSelect');
-    limitCatSelect.innerHTML = expenseCategories.map(c => `<option value="${c}">${c}</option>`).join('');
+    const limitCatBtnText = document.getElementById('limitCatBtnText');
+    if (!selectedLimitCat || !expenseCategories.includes(selectedLimitCat)) selectedLimitCat = expenseCategories[0] || '';
+    limitCatBtnText.textContent = selectedLimitCat || 'Категория';
     
     Object.keys(limits).forEach(cat => {
       if (!expenseCategories.includes(cat)) return;
@@ -829,6 +845,9 @@
       
       const percent = Math.min((spent / limits[cat]) * 100, 100);
       const isDanger = spent > limits[cat];
+      const left = limits[cat] - spent;
+      const leftText = isDanger ? 'Перерасход: ' + formatMoney(Math.abs(left)) : 'Осталось: ' + formatMoney(left);
+      const leftColor = isDanger ? 'var(--expense)' : 'var(--income)';
       
       limitsDiv.innerHTML += `
         <div class="limit-item">
@@ -837,6 +856,7 @@
             <span style="color: ${isDanger ? 'var(--expense)' : 'var(--text-dim)'}">${formatMoney(spent)} / ${formatMoney(limits[cat])}</span>
           </div>
           <div class="progress-bar-bg"><div class="progress-bar-fill ${isDanger ? 'danger' : ''}" style="width: ${percent}%"></div></div>
+          <div class="limit-left" style="color:${leftColor};">${leftText}</div>
           <button onclick="removeLimit('${cat}')" style="background:none; border:none; color:var(--text-dim); font-size:0.8rem; cursor:pointer; margin-top:5px;">Удалить</button>
         </div>
       `;
@@ -869,10 +889,38 @@
     });
   }
 
+  // --- МЕНЮ ВЫБОРА КАТЕГОРИИ ДЛЯ ЛИМИТА (в стиле сайта) ---
+  function toggleLimitCatMenu(e) {
+    e.stopPropagation();
+    const menu = document.getElementById('pickMenu');
+    document.getElementById('periodMenu').classList.remove('open');
+    document.getElementById('categoryMenu').classList.remove('open');
+    if (menu.classList.contains('open')) { menu.classList.remove('open'); return; }
+    menu.innerHTML = '';
+    expenseCategories.forEach(cat => {
+      const opt = document.createElement('div');
+      opt.className = 'category-option-global' + (cat === selectedLimitCat ? ' active' : '');
+      opt.textContent = cat;
+      opt.onclick = () => { selectLimitCat(cat); menu.classList.remove('open'); };
+      menu.appendChild(opt);
+    });
+    const rect = e.currentTarget.getBoundingClientRect();
+    menu.style.top = (rect.bottom + 8) + 'px';
+    menu.style.left = rect.left + 'px';
+    menu.style.width = rect.width + 'px';
+    menu.classList.add('open');
+  }
+
+  function selectLimitCat(cat) {
+    selectedLimitCat = cat;
+    document.getElementById('limitCatBtnText').textContent = cat;
+  }
+
   function addLimit() {
-    const cat = document.getElementById('limitCatSelect').value;
+    const cat = selectedLimitCat;
     const amount = parseInt(document.getElementById('limitAmount').value, 10);
-    if (!amount || amount <= 0) return;
+    if (!cat) { askConfirm({ title: 'Категория не выбрана', text: 'Выберите категорию для лимита.', okText: 'ОК' }); return; }
+    if (!amount || amount <= 0) { document.getElementById('limitAmount').focus(); return; }
     limits[cat] = amount; saveLimits(); renderLimitsAndGoals();
     document.getElementById('limitAmount').value = '';
   }
