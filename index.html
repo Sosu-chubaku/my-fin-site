@@ -439,7 +439,24 @@
     </div>
   </div>
 </div>
-
+  
+<!-- Универсальное окно подтверждения -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width: 400px;">
+    <div class="modal-header">
+      <h3 id="confirmTitle">Подтверждение</h3>
+      <button class="close-modal" onclick="closeConfirm(false)">×</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmText" style="line-height:1.5; color:var(--text);"></p>
+      <input type="number" id="confirmInput" style="display:none; background:var(--input-bg); border:1px solid var(--input-border); border-radius:14px; padding:15px 18px; color:var(--text); font-family:inherit; font-size:0.98rem; outline:none;" placeholder="Сумма">
+    </div>
+    <div class="modal-footer" style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="filter-btn" onclick="closeConfirm(false)">Отмена</button>
+      <button class="save-btn" onclick="closeConfirm(true)">ОК</button>
+    </div>
+  </div>
+  
 <script>
   // --- ТЕМА ---
   function applyTheme(isLight) {
@@ -944,22 +961,7 @@
   });
   render();
 </script>
-<!-- Универсальное окно подтверждения -->
-<div class="modal-overlay" id="confirmModal">
-  <div class="modal" style="max-width: 400px;">
-    <div class="modal-header">
-      <h3 id="confirmTitle">Подтверждение</h3>
-      <button class="close-modal" onclick="closeConfirm(false)">×</button>
-    </div>
-    <div class="modal-body">
-      <p id="confirmText" style="line-height:1.5; color:var(--text);"></p>
-      <input type="number" id="confirmInput" style="display:none; background:var(--input-bg); border:1px solid var(--input-border); border-radius:14px; padding:15px 18px; color:var(--text); font-family:inherit; font-size:0.98rem; outline:none;" placeholder="Сумма">
-    </div>
-    <div class="modal-footer" style="display:flex; gap:10px; justify-content:flex-end;">
-      <button class="filter-btn" onclick="closeConfirm(false)">Отмена</button>
-      <button class="save-btn" onclick="closeConfirm(true)">ОК</button>
-    </div>
-  </div>
+
 </div>
 </body>
 </html>
