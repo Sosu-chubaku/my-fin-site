@@ -123,6 +123,22 @@
   }
   .progress-btn:hover { background: rgba(255,140,58,0.1); }
 
+  /* Правая группа кнопок и напоминание о копии */
+  .header-right { display: flex; gap: 10px; align-items: center; z-index: 10; }
+  .data-btn { position: relative; }
+  .backup-dot {
+    display: none; position: absolute; top: 3px; right: 5px; width: 9px; height: 9px;
+    border-radius: 50%; background: var(--expense); box-shadow: 0 0 8px var(--expense);
+  }
+  .backup-dot.show { display: block; }
+
+  .data-row { background: rgba(255,255,255,0.03); padding: 16px; border-radius: 12px; }
+  .data-row-title { font-weight: 600; margin-bottom: 6px; }
+  .data-row-sub { font-size: 0.85rem; color: var(--text-dim); line-height: 1.5; }
+  .backup-status { padding: 14px 16px; border-radius: 12px; font-size: 0.9rem; line-height: 1.5; border: 1px solid transparent; }
+  .backup-status.ok { background: rgba(134,239,172,0.08); border-color: rgba(134,239,172,0.3); color: var(--income); }
+  .backup-status.warn { background: rgba(252,165,165,0.08); border-color: rgba(252,165,165,0.35); color: var(--expense); }
+
   .card {
     position: relative; background: var(--card-bg);
     border: 1px solid var(--orange-glow); border-radius: 26px; padding: 34px;
@@ -317,6 +333,7 @@
     .theme-toggle svg { width: 30px; height: 30px; }
     .progress-btn { font-size: 0.8rem; padding: 6px 12px; }
     .special-plates { grid-template-columns: 1fr; }
+    .header-right { gap: 6px; }
   }
 
   /* На больших экранах свечение делаем собранным, а не размытым (на телефоне — как было) */
@@ -346,7 +363,10 @@
       
       <h1>Fin</h1>
       
-      <button class="top-right-btn progress-btn" onclick="openProgress()">Прогресс</button>
+      <div class="header-right">
+        <button class="top-right-btn progress-btn" onclick="openProgress()">Прогресс</button>
+        <button class="top-right-btn progress-btn data-btn" id="dataBtn" onclick="openData()" title="Данные и резервные копии">Данные<span class="backup-dot" id="backupDot"></span></button>
+      </div>
     </header>
 
     <div class="card">
@@ -504,6 +524,36 @@
   </div>
 </div>
   
+<!-- Модалка ДАННЫЕ И КОПИИ -->
+<div class="modal-overlay" id="dataModal">
+  <div class="modal" style="max-width: 480px;">
+    <div class="modal-header"><h3>Данные и копии</h3><button class="close-modal" onclick="closeData()">×</button></div>
+    <div class="modal-body">
+      <div id="backupStatus" class="backup-status"></div>
+
+      <div class="data-row">
+        <div class="data-row-title">Резервная копия</div>
+        <div class="data-row-sub">Файл со всеми операциями, категориями, лимитами и целями. Сохрани его — из него можно всё восстановить, в том числе перенести данные на другое устройство.</div>
+        <div class="plate-actions" style="margin-top:12px;">
+          <button class="plate-btn plate-btn-in" onclick="exportBackup()">Скачать копию</button>
+          <button class="plate-btn" onclick="importBackupClick()">Загрузить копию</button>
+        </div>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(this)">
+      </div>
+
+      <div class="data-row">
+        <div class="data-row-title">Место в браузере</div>
+        <div class="data-row-sub" id="storageInfo"></div>
+      </div>
+
+      <div class="data-row">
+        <div class="data-row-title">Важно знать</div>
+        <div class="data-row-sub">Данные хранятся только в этом браузере на этом устройстве и никуда не отправляются. Очистка данных браузера, режим инкогнито или другое устройство — и записей не будет. Единственная защита — свежая копия.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Универсальное окно подтверждения -->
 <div class="modal-overlay" id="confirmModal">
   <div class="modal" style="max-width: 400px;">
@@ -1214,6 +1264,139 @@
     if (e.key === 'Enter') closeConfirm(true);
   });
 
+  // --- РЕЗЕРВНЫЕ КОПИИ ---
+  const BACKUP_KEY = 'fin_last_backup';
+  const BACKUP_WARN_DAYS = 14;
+
+  function openData() { refreshBackupUI(); document.getElementById('dataModal').classList.add('open'); }
+  function closeData() { document.getElementById('dataModal').classList.remove('open'); }
+
+  function daysSinceBackup() {
+    const v = localStorage.getItem(BACKUP_KEY);
+    if (!v) return null;
+    const d = new Date(v);
+    if (isNaN(d.getTime())) return null;
+    return Math.floor((Date.now() - d.getTime()) / 86400000);
+  }
+
+  function daysText(d) {
+    const n100 = d % 100, n10 = d % 10;
+    if (n100 > 10 && n100 < 20) return d + ' дней';
+    if (n10 === 1) return d + ' день';
+    if (n10 >= 2 && n10 <= 4) return d + ' дня';
+    return d + ' дней';
+  }
+
+  function storageUsedMb() {
+    let bytes = 0;
+    for (const k in localStorage) {
+      if (Object.prototype.hasOwnProperty.call(localStorage, k)) bytes += (localStorage[k].length + k.length) * 2;
+    }
+    return bytes / 1024 / 1024;
+  }
+
+  function refreshBackupUI() {
+    const days = daysSinceBackup();
+    const hasData = transactions.length > 0;
+    const overdue = hasData && (days === null || days >= BACKUP_WARN_DAYS);
+
+    const dot = document.getElementById('backupDot');
+    if (dot) dot.classList.toggle('show', overdue);
+
+    const st = document.getElementById('backupStatus');
+    if (st) {
+      if (!hasData) {
+        st.className = 'backup-status ok';
+        st.textContent = 'Записей пока нет — сохранять нечего.';
+      } else if (days === null) {
+        st.className = 'backup-status warn';
+        st.textContent = 'Копия ещё не делалась. Пока её нет, все записи существуют только в этом браузере.';
+      } else {
+        st.className = 'backup-status ' + (overdue ? 'warn' : 'ok');
+        st.textContent = overdue
+          ? 'Копия устарела: последняя была ' + daysText(days) + ' назад. Стоит сохранить свежую.'
+          : (days === 0 ? 'Копия сделана сегодня. Всё в порядке.' : 'Последняя копия: ' + daysText(days) + ' назад.');
+      }
+    }
+
+    const info = document.getElementById('storageInfo');
+    if (info) {
+      info.textContent = 'Занято ≈ ' + storageUsedMb().toFixed(2) + ' МБ из ~5 МБ. '
+        + 'Операций: ' + transactions.length + ', категорий: ' + (incomeCategories.length + expenseCategories.length)
+        + ', целей: ' + goals.length + ', лимитов: ' + Object.keys(limits).length + '.';
+    }
+  }
+
+  function exportBackup() {
+    const data = {
+      app: 'Fin',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      transactions: transactions,
+      incomeCategories: incomeCategories,
+      expenseCategories: expenseCategories,
+      limits: limits,
+      goals: goals,
+      theme: localStorage.getItem('fin_theme') || 'dark'
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'fin-backup-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    localStorage.setItem(BACKUP_KEY, new Date().toISOString());
+    refreshBackupUI();
+  }
+
+  function importBackupClick() { document.getElementById('importFile').click(); }
+
+  async function importBackup(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    let data = null;
+    try { data = JSON.parse(await file.text()); } catch (e) { data = null; }
+    if (!data) {
+      input.value = '';
+      askConfirm({ title: 'Файл не подошёл', text: 'Не удалось прочитать файл. Нужен файл копии, сохранённый кнопкой «Скачать копию».', okText: 'Понятно' });
+      return;
+    }
+    const incoming = Array.isArray(data.transactions) ? data.transactions : null;
+    if (!incoming) {
+      input.value = '';
+      askConfirm({ title: 'Файл не подошёл', text: 'В этом файле нет данных Fin.', okText: 'Понятно' });
+      return;
+    }
+    const ok = await askConfirm({
+      title: 'Заменить все данные?',
+      text: 'Сейчас ' + transactions.length + ' операций. Из файла придёт ' + incoming.length + '. Текущие записи будут стёрты — отменить это будет нельзя.',
+      okText: 'Загрузить'
+    });
+    input.value = '';
+    if (!ok) return;
+
+    transactions = incoming;
+    if (Array.isArray(data.incomeCategories)) incomeCategories = data.incomeCategories;
+    if (Array.isArray(data.expenseCategories)) expenseCategories = data.expenseCategories;
+    limits = (data.limits && typeof data.limits === 'object') ? data.limits : {};
+    goals = Array.isArray(data.goals) ? data.goals : [];
+
+    save(); saveCategories(); saveLimits(); saveGoals();
+    if (data.theme === 'light' || data.theme === 'dark') {
+      applyTheme(data.theme === 'light');
+      localStorage.setItem('fin_theme', data.theme);
+    }
+
+    if (currentPeriodType !== 'all') updateSubPeriodOptions(currentPeriodType);
+    render(); renderLimitsAndGoals(); refreshBackupUI();
+    await askConfirm({ title: 'Готово', text: 'Данные восстановлены: ' + transactions.length + ' операций.', okText: 'Закрыть' });
+  }
+
   // --- МОБИЛЬНАЯ КЛАВИАТУРА: поля не должны уезжать под неё ---
   function syncAppHeight() {
     const vv = window.visualViewport;
@@ -1227,6 +1410,8 @@
   window.addEventListener('resize', syncAppHeight);
   window.addEventListener('orientationchange', syncAppHeight);
   syncAppHeight();
+
+  refreshBackupUI();
 
   // При фокусе на поле — подкручиваем его в видимую область (только когда клавиатура открыта)
   function scrollFocusedIntoView() {
