@@ -473,7 +473,8 @@
       <button class="save-btn" onclick="closeConfirm(true)">ОК</button>
     </div>
   </div>
-  
+</div>
+
 <script>
   // --- ТЕМА ---
   function applyTheme(isLight) {
@@ -767,7 +768,7 @@
   }
 
   async function deleteTransaction(id) {
-    const ok = askConfirm({ title: 'Удалить операцию?', text: 'Это действие нельзя отменить.', okText: 'Удалить' });
+    const ok = await askConfirm({ title: 'Удалить операцию?', text: 'Это действие нельзя отменить.', okText: 'Удалить' });
     if (!ok) return;
     transactions = transactions.filter(t => t.id !== id);
     save(); render();
@@ -891,6 +892,27 @@
   function removeGoal(id) {
     goals = goals.filter(g => g.id !== id);
     saveGoals(); renderLimitsAndGoals();
+  }
+
+  // Перевод СВОБОДНЫХ денег В копилку
+  async function transferIn(target) {
+    const label = target === 'safe' ? 'в Сейф' : 'в Подушку';
+    const amount = await askConfirm({
+      title: 'Перевод ' + label,
+      text: 'Сколько перевести ' + label + '?',
+      okText: 'Перевести',
+      needsInput: true,
+      inputPlaceholder: 'Сумма',
+      inputValue: '1000'
+    });
+    if (!amount) return;
+    if (amount > getCurrentBalance()) {
+      await askConfirm({ title: 'Недостаточно средств', text: 'На свободном балансе не хватает денег для этого перевода.', okText: 'Понятно' });
+      return;
+    }
+    addTransfer(target, 'in', amount, '');
+    render(); renderLimitsAndGoals();
+    await askConfirm({ title: 'Готово', text: 'Переведено ' + formatMoney(amount) + ' ' + label + '.', okText: 'Закрыть' });
   }
 
   // Прямое списание ИЗ копилки (не влияет на лимиты)
@@ -1040,7 +1062,5 @@
   });
   render();
 </script>
-
-</div>
 </body>
 </html>
