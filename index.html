@@ -533,18 +533,32 @@
     save();
   }
 
-  function transferCategoryName(target, direction) {
-    let name, from;
-    if (target === 'safe') { name = 'Сейф'; from = 'из Сейфа'; }
-    else if (target === 'pillow') { name = 'Подушка'; from = 'из Подушки'; }
-    else if (target.indexOf('goal:') === 0) {
+  // Человекочитаемые названия копилок ('safe' | 'pillow' | 'goal:<id>')
+  function pocketName(target) {
+    if (target === 'safe') return 'Сейф';
+    if (target === 'pillow') return 'Подушка';
+    if (target.indexOf('goal:') === 0) {
       const g = goals.find(x => x.id === target.slice(5));
-      name = 'Цель: ' + (g ? g.name : '—');
-      from = 'из цели';
-    } else { name = 'Копилка'; from = 'из копилки'; }
-    if (direction === 'spend') return 'Расход ' + from;
-    if (direction === 'out') return 'Возврат ' + from;
-    return name;
+      return g ? g.name : 'Цель';
+    }
+    return 'Копилка';
+  }
+  function pocketNameTo(target) {
+    if (target === 'safe') return 'в Сейф';
+    if (target === 'pillow') return 'в Подушку';
+    return 'в цель «' + pocketName(target) + '»';
+  }
+  function pocketNameFrom(target) {
+    if (target === 'safe') return 'из Сейфа';
+    if (target === 'pillow') return 'из Подушки';
+    return 'из цели «' + pocketName(target) + '»';
+  }
+
+  function transferCategoryName(target, direction) {
+    if (direction === 'spend') return 'Расход ' + pocketNameFrom(target);
+    if (direction === 'out') return 'Возврат ' + pocketNameFrom(target);
+    if (target.indexOf('goal:') === 0) return 'Цель: ' + pocketName(target);
+    return pocketName(target);
   }
 
   // Баланс конкретной копилки из истории
@@ -833,19 +847,22 @@
 
     const goalsDiv = document.getElementById('goalsList');
     goalsDiv.innerHTML = '';
-      goals.forEach(g => {
-        const gCurrent = getGoalBalance(g.id);
-        const percent = Math.min((gCurrent / g.target) * 100, 100);
+    goals.forEach(g => {
+      const gCurrent = getGoalBalance(g.id);
+      const percent = Math.min((gCurrent / g.target) * 100, 100);
+      const reached = g.target > 0 && gCurrent >= g.target;
       goalsDiv.innerHTML += `
-        <div class="goal-item">
+        <div class="goal-item" style="flex-direction:column; align-items:stretch;">
           <div class="goal-info">
-            <div class="goal-name">${escapeHtml(g.name)}</div>
+            <div class="goal-name">${escapeHtml(g.name)}${reached ? ' 🎉' : ''}</div>
             <div class="goal-amounts">${formatMoney(gCurrent)} из ${formatMoney(g.target)}</div>
-            <div class="progress-bar-bg" style="margin-top:5px; width: 200px;"><div class="progress-bar-fill" style="width: ${percent}%"></div></div>
+            <div class="progress-bar-bg" style="margin-top:5px; width:100%;"><div class="progress-bar-fill" style="width: ${percent}%"></div></div>
           </div>
-          <div style="display:flex; gap:5px;">
-            <button onclick="addToGoal('${g.id}')" style="background:rgba(255,140,58,0.2); border:none; border-radius:6px; padding:5px 10px; color:var(--orange); cursor:pointer;">+</button>
-            <button onclick="removeGoal('${g.id}')" style="background:none; border:none; color:#ff6b6b; cursor:pointer;">×</button>
+          <div class="plate-actions" style="margin-top:10px;">
+            <button class="plate-btn plate-btn-in" onclick="transferIn('goal:${g.id}')">Перевести</button>
+            <button class="plate-btn" onclick="spendFrom('goal:${g.id}')">Потратить</button>
+            <button class="plate-btn" onclick="refundTo('goal:${g.id}')">Вернуть</button>
+            <button class="plate-btn" onclick="removeGoal('${g.id}')">Удалить</button>
           </div>
         </div>
       `;
@@ -865,47 +882,35 @@
     const name = document.getElementById('goalName').value.trim();
     const target = parseInt(document.getElementById('goalAmount').value, 10);
     if (!name || !target) return;
-    goals.push({ id: Date.now().toString(), name, target, current: 0 });
+    goals.push({ id: Date.now().toString(), name, target });
     saveGoals(); renderLimitsAndGoals();
     document.getElementById('goalName').value = '';
     document.getElementById('goalAmount').value = '';
   }
-  
-  async function addToGoal(id) {
+
+  async function removeGoal(id) {
     const g = goals.find(x => x.id === id);
     if (!g) return;
-    const amount = await askConfirm({
-      title: 'Пополнить цель',
-      text: 'Сколько отложить на «' + g.name + '»?',
-      okText: 'Отложить',
-      needsInput: true,
-      inputPlaceholder: 'Сумма',
-      inputValue: '1000'
-    });
-    if (!amount) return;
-    if (amount > getCurrentBalance()) {
-      await askConfirm({ title: 'Недостаточно средств', text: 'На свободном балансе не хватает денег.', okText: 'Понятно' });
-      return;
+    const bal = getGoalBalance(id);
+    if (bal > 0) {
+      const go = await askConfirm({
+        title: 'Удалить цель?',
+        text: 'В цели «' + g.name + '» накоплено ' + formatMoney(bal) + '. Вернуть эти деньги на свободный баланс?',
+        okText: 'Удалить'
+      });
+      if (!go) return;
+      addTransfer('goal:' + id, 'out', bal, '');
+    } else {
+      const go = await askConfirm({ title: 'Удалить цель?', text: '«' + g.name + '»', okText: 'Удалить' });
+      if (!go) return;
     }
-    const wasReached = g.current >= g.target;
-    g.current += amount;
-    saveGoals(); renderLimitsAndGoals();
-    transactions.unshift({ id: Date.now() + Math.random(), type: 'expense', amount, category: 'Копилка: ' + g.name, note: '', date: new Date().toISOString() });
-    save(); render();
-    if (!wasReached && g.current >= g.target) {
-      triggerConfetti();
-      await askConfirm({ title: '🎉 Цель достигнута!', text: 'Ты молодец, можешь себе хотя бы в этом не отказывать!', okText: 'Ура!' });
-    }
-  }
-
-  function removeGoal(id) {
-    goals = goals.filter(g => g.id !== id);
-    saveGoals(); renderLimitsAndGoals();
+    goals = goals.filter(x => x.id !== id);
+    saveGoals(); render(); renderLimitsAndGoals();
   }
 
   // Перевод СВОБОДНЫХ денег В копилку
   async function transferIn(target) {
-    const label = target === 'safe' ? 'в Сейф' : 'в Подушку';
+    const label = pocketNameTo(target);
     const amount = await askConfirm({
       title: 'Перевод ' + label,
       text: 'Сколько перевести ' + label + '?',
@@ -919,14 +924,24 @@
       await askConfirm({ title: 'Недостаточно средств', text: 'На свободном балансе не хватает денег для этого перевода.', okText: 'Понятно' });
       return;
     }
+    const before = getPocketBalance(target);
     addTransfer(target, 'in', amount, '');
     render(); renderLimitsAndGoals();
+    // Достижение цели — поздравляем с конфети
+    if (target.indexOf('goal:') === 0) {
+      const g = goals.find(x => x.id === target.slice(5));
+      if (g && before < g.target && getPocketBalance(target) >= g.target) {
+        triggerConfetti();
+        await askConfirm({ title: '🎉 Цель достигнута!', text: 'Ты молодец, можешь себе хотя бы в этом не отказывать!', okText: 'Ура!' });
+        return;
+      }
+    }
     await askConfirm({ title: 'Готово', text: 'Переведено ' + formatMoney(amount) + ' ' + label + '.', okText: 'Закрыть' });
   }
 
   // Прямое списание ИЗ копилки (не влияет на лимиты)
   async function spendFrom(target) {
-    const label = target === 'safe' ? 'из Сейфа' : 'из Подушки';
+    const label = pocketNameFrom(target);
     const amount = await askConfirm({
       title: 'Потратить ' + label,
       text: 'Сколько потратить ' + label + '?',
@@ -936,7 +951,7 @@
       inputValue: '1000'
     });
     if (!amount) return;
-    const pocket = target === 'safe' ? getSafeBalance() : getPillowBalance();
+    const pocket = getPocketBalance(target);
     if (amount > pocket) {
       await askConfirm({ title: 'Недостаточно средств', text: 'В копилке только ' + formatMoney(pocket) + '.', okText: 'Понятно' });
       return;
@@ -948,7 +963,7 @@
 
   // Возврат денег ИЗ копилки НА свободный баланс
   async function refundTo(target) {
-    const label = target === 'safe' ? 'из Сейфа' : 'из Подушки';
+    const label = pocketNameFrom(target);
     const amount = await askConfirm({
       title: 'Вернуть ' + label,
       text: 'Сколько вернуть ' + label + ' на баланс?',
@@ -958,7 +973,7 @@
       inputValue: '1000'
     });
     if (!amount) return;
-    const pocket = target === 'safe' ? getSafeBalance() : getPillowBalance();
+    const pocket = getPocketBalance(target);
     if (amount > pocket) {
       await askConfirm({ title: 'Недостаточно средств', text: 'В копилке только ' + formatMoney(pocket) + '.', okText: 'Понятно' });
       return;
