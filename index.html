@@ -314,6 +314,14 @@
     .progress-btn { font-size: 0.8rem; padding: 6px 12px; }
     .special-plates { grid-template-columns: 1fr; }
   }
+
+  /* На больших экранах свечение делаем собранным, а не размытым (на телефоне — как было) */
+  @media (min-width: 701px) {
+    .card {
+      box-shadow: 0 0 6px rgba(255,140,58,0.25), 0 0 14px rgba(255,140,58,0.08), inset 0 0 10px rgba(255,140,58,0.03);
+    }
+    .header h1 { text-shadow: 0 0 16px rgba(255,140,58,0.5); }
+  }
 </style>
 </head>
 <body>
