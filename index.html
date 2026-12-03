@@ -398,7 +398,7 @@
 <!-- Модалка ПРОГРЕСС -->
 <div class="modal-overlay" id="progressModal">
   <div class="modal" style="max-width: 600px;">
-    <div class="modal-header"><h3>Прогресс и Копилки</h3><button class="close-modal" onclick="closeProgress()">×</button></div>
+    <div class="modal-header"><h3>Лимиты и Копилки</h3><button class="close-modal" onclick="closeProgress()">×</button></div>
     <div class="modal-body">
       <div class="progress-tabs">
         <div class="progress-tab active" onclick="switchProgressTab('limits', this)">Лимиты</div>
@@ -601,7 +601,7 @@
     const input = document.getElementById(type === 'income' ? 'newIncomeCat' : 'newExpenseCat');
     const val = input.value.trim(); if (!val) return;
     const list = type === 'income' ? incomeCategories : expenseCategories;
-    if (list.includes(val)) { alert('Уже есть!'); return; }
+     if (list.includes(val)) { askConfirm({ title: 'Такая категория уже есть', text: '', okText: 'ОК' }); return; }
     list.push(val); input.value = ''; saveCategories(); renderSettingsLists();
   }
   function removeCategory(type, index) {
@@ -615,7 +615,7 @@
     const noteInput = document.getElementById('note');
     const amount = parseInt(amountInput.value, 10);
     if (!amount || amount <= 0) { amountInput.focus(); amountInput.style.borderColor = '#eb3349'; setTimeout(() => amountInput.style.borderColor = 'var(--input-border)', 900); return; }
-    if (!selectedCategoryRaw) { alert('Выберите категорию!'); return; }
+        if (!selectedCategoryRaw) { askConfirm({ title: 'Категория не выбрана', text: 'Пожалуйста, выберите категорию.', okText: 'ОК' }); return; }
     
     const parts = selectedCategoryRaw.split(':'); const catType = parts[0]; const categoryName = parts.slice(1).join(':');
     let finalCategory = categoryName;
@@ -640,7 +640,7 @@
       }).reduce((sum, t) => sum + t.amount, 0);
       
       if (thisMonthSpent > limits[category]) {
-        alert(`⚠️ ПРЕВЫШЕН ЛИМИТ!\nКатегория: ${category}\nЛимит: ${formatMoney(limits[category])}\nПотрачено: ${formatMoney(thisMonthSpent)}`);
+        askConfirm({ title: '⚠️ Лимит превышен', text: `Категория: ${category}\nЛимит: ${formatMoney(limits[category])}\nПотрачено: ${formatMoney(thisMonthSpent)}`, okText: 'Понятно' });
       }
     }
   }
@@ -676,8 +676,9 @@
     save(); render(); closeEditModal();
   }
 
-  function deleteTransaction(id) {
-    if (!confirm('Удалить операцию?')) return;
+  async function deleteTransaction(id) {
+    const ok = askConfirm({ title: 'Удалить операцию?', text: 'Это действие нельзя отменить.', okText: 'Удалить' });
+    if (!ok) return;
     transactions = transactions.filter(t => t.id !== id);
     save(); render();
   }
@@ -769,22 +770,31 @@
     document.getElementById('goalAmount').value = '';
   }
   
-  function addToGoal(id) {
-    const amount = parseInt(prompt('Сколько хотите отложить на эту цель?', '1000'), 10);
-    if (!amount || amount <= 0) return;
+  async function addToGoal(id) {
     const g = goals.find(x => x.id === id);
     if (!g) return;
-    
-    if (amount > getCurrentBalance()) { alert('Недостаточно средств на балансе!'); return; }
-    
-    g.current += amount;
-    if (g.current >= g.target && g.current - amount < g.target) {
-      triggerConfetti();
-      alert('🎉 Ты молодец, можешь себе хотя бы в этом не отказывать!');
+    const amount = await askConfirm({
+      title: 'Пополнить цель',
+      text: 'Сколько отложить на «' + g.name + '»?',
+      okText: 'Отложить',
+      needsInput: true,
+      inputPlaceholder: 'Сумма',
+      inputValue: '1000'
+    });
+    if (!amount) return;
+    if (amount > getCurrentBalance()) {
+      await askConfirm({ title: 'Недостаточно средств', text: 'На свободном балансе не хватает денег.', okText: 'Понятно' });
+      return;
     }
+    const wasReached = g.current >= g.target;
+    g.current += amount;
     saveGoals(); renderLimitsAndGoals();
     transactions.unshift({ id: Date.now() + Math.random(), type: 'expense', amount, category: 'Копилка: ' + g.name, note: '', date: new Date().toISOString() });
     save(); render();
+    if (!wasReached && g.current >= g.target) {
+      triggerConfetti();
+      await askConfirm({ title: '🎉 Цель достигнута!', text: 'Ты молодец, можешь себе хотя бы в этом не отказывать!', okText: 'Ура!' });
+    }
   }
 
   function removeGoal(id) {
@@ -792,18 +802,27 @@
     saveGoals(); renderLimitsAndGoals();
   }
 
-  function addToSpecial(type) {
-    const amount = parseInt(prompt(`Сколько перевести в ${type === 'safe' ? 'Сейф' : 'Подушку'}?`, '1000'), 10);
-    if (!amount || amount <= 0) return;
-    if (amount > getCurrentBalance()) { alert('Недостаточно средств на балансе!'); return; }
-    
+  async function addToSpecial(type) {
+    const label = type === 'safe' ? 'в Сейф' : 'в Подушку';
+    const amount = await askConfirm({
+      title: 'Перевод ' + label,
+      text: 'Сколько перевести ' + label + '?',
+      okText: 'Перевести',
+      needsInput: true,
+      inputPlaceholder: 'Сумма',
+      inputValue: '1000'
+    });
+    if (!amount) return;
+    if (amount > getCurrentBalance()) {
+      await askConfirm({ title: 'Недостаточно средств', text: 'На свободном балансе не хватает денег для этого перевода.', okText: 'Понятно' });
+      return;
+    }
     if (type === 'safe') safeBalance += amount;
     else pillowBalance += amount;
     saveSpecial();
-    
     transactions.unshift({ id: Date.now() + Math.random(), type: 'expense', amount, category: type === 'safe' ? 'Перевод в Сейф' : 'Перевод в Подушку', note: '', date: new Date().toISOString() });
     save(); render(); renderLimitsAndGoals();
-    alert(`Успешно переведено ${formatMoney(amount)}!`);
+    await askConfirm({ title: 'Готово', text: 'Переведено ' + formatMoney(amount) + ' ' + label + '.', okText: 'Закрыть' });
   }
 
   function triggerConfetti() {
@@ -882,7 +901,65 @@
   }
 
   document.getElementById('amount').addEventListener('keypress', e => { if (e.key === 'Enter') addTransaction('expense'); });
+  // --- УНИВЕРСАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ---
+  let _confirmResolve = null;
+  let _confirmNeedsInput = false;
+  function askConfirm(opts) {
+    // opts: { title, text, okText, needsInput, inputPlaceholder, inputValue }
+    return new Promise(resolve => {
+      _confirmResolve = resolve;
+      _confirmNeedsInput = !!opts.needsInput;
+      document.getElementById('confirmTitle').textContent = opts.title || 'Подтверждение';
+      document.getElementById('confirmText').textContent = opts.text || '';
+      const okBtn = document.querySelector('#confirmModal .save-btn');
+      okBtn.textContent = opts.okText || 'ОК';
+      const inp = document.getElementById('confirmInput');
+      if (_confirmNeedsInput) {
+        inp.style.display = 'block';
+        inp.placeholder = opts.inputPlaceholder || '';
+        inp.value = opts.inputValue || '';
+        setTimeout(() => inp.focus(), 100);
+      } else {
+        inp.style.display = 'none';
+      }
+      document.getElementById('confirmModal').classList.add('open');
+    });
+  }
+  function closeConfirm(ok) {
+    const inp = document.getElementById('confirmInput');
+    let val = true;
+    if (ok && _confirmNeedsInput) {
+      const num = parseInt(inp.value, 10);
+      if (!num || num <= 0) { inp.style.borderColor = '#eb3349'; setTimeout(() => inp.style.borderColor = 'var(--input-border)', 900); return; }
+      val = num;
+    } else if (!ok) {
+      val = null;
+    }
+    document.getElementById('confirmModal').classList.remove('open');
+    if (_confirmResolve) { _confirmResolve(val); _confirmResolve = null; }
+  }
+  // Enter в поле = ОК
+  document.getElementById('confirmInput').addEventListener('keypress', e => {
+    if (e.key === 'Enter') closeConfirm(true);
+  });
   render();
 </script>
+<!-- Универсальное окно подтверждения -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="max-width: 400px;">
+    <div class="modal-header">
+      <h3 id="confirmTitle">Подтверждение</h3>
+      <button class="close-modal" onclick="closeConfirm(false)">×</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmText" style="line-height:1.5; color:var(--text);"></p>
+      <input type="number" id="confirmInput" style="display:none; background:var(--input-bg); border:1px solid var(--input-border); border-radius:14px; padding:15px 18px; color:var(--text); font-family:inherit; font-size:0.98rem; outline:none;" placeholder="Сумма">
+    </div>
+    <div class="modal-footer" style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="filter-btn" onclick="closeConfirm(false)">Отмена</button>
+      <button class="save-btn" onclick="closeConfirm(true)">ОК</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
